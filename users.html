@@ -328,14 +328,15 @@ tbody tr:hover td {
         document.head.appendChild(s);
     }
 
-       var parts = ['https:', '', 'https://gstatic.com', 'firebasejs', '10.12.0'];
-    var fbBase = parts.join('/') + '/';
+       var domain = ['www', 'gstatic', 'com'].join('.');
+    var fbBase = 'https://' + domain + '/firebasejs/10.12.0/';
 
     loadScript(fbBase + 'firebase-app-compat.js', function() {
         loadScript(fbBase + 'firebase-database-compat.js', function() {
             initUsersPage();
         });
     });
+
 
 
     function initUsersPage() {
