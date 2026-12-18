@@ -28,16 +28,25 @@ transition: transform 0.15s, box-shadow 0.2s; white-space: nowrap; display: none
 .trophy-toggle-btn.visible { display: inline-block; }
 .trophy-toggle-btn:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(142,68,173,0.5); }
 .rename-icon {
+position: absolute; top: 35px; right: 20px;
 cursor: pointer; font-size: 18px; display: none;
 transition: transform 0.2s; z-index: 10;
-vertical-align: middle; margin-left: 10px;
 }
 .rename-icon:hover { transform: scale(1.2); }
+/* === НОВЫЙ СТИЛЬ: КРЕСТИК ОТМЕНЫ === */
+.cancel-rename-icon {
+position: absolute; top: 35px; right: 55px;
+cursor: pointer; font-size: 18px; display: none;
+transition: transform 0.2s; z-index: 10;
+color: #ff6b6b;
+}
+.cancel-rename-icon:hover { transform: scale(1.2); color: #ff3333; }
+/* ========================================== */
 .trophy-container {
 text-align: center; margin: -22px auto 2px; padding: 0 20px; display: none;
 }
 .trophy-container img {
-max-height: 135px; width: auto; max-width: 100%; object-fit: contain;
+max-height: 45px; width: auto; max-width: 100%; object-fit: contain;
 filter: drop-shadow(0 4px 12px rgba(0,0,0,0.5));
 }
 .trophy-popup {
@@ -183,7 +192,7 @@ hsla(207, 40%, 30%, 0.8) 90%
 .tournament-title {
 text-align: center; color: #fff; font-size: 28px; font-weight: 800;
 text-transform: uppercase; letter-spacing: 2px; margin-bottom: 24px;
-text-shadow: 0 2px 8px rgba(0,0,0,0.8); display: inline-block;
+text-shadow: 0 2px 8px rgba(0,0,0,0.8);
 }
 .no-tournament-msg {
 text-align: center; color: rgba(255,255,255,0.5); font-size: 18px; font-weight: 600;
@@ -498,10 +507,9 @@ text-decoration: underline;
 <button class="btn-delete-tournament" id="btnDeleteTournament" onclick="deleteCurrentTournament()">Удалить турнир</button>
 </div>
 <div class="tournament-wrapper" id="tournamentWrapper" style="display:none;">
-<div style="text-align: center;">
 <div class="tournament-title" id="tournamentTitle"></div>
 <span class="rename-icon" id="renameTournamentIcon" onclick="enableRenameTournament()">✏️</span>
-</div>
+<span class="cancel-rename-icon" id="cancelRenameIcon" onclick="cancelRenameTournament()" title="Отменить переименование">✖</span>
 <div class="trophy-container" id="trophyContainer">
 <img id="trophyImage" src="" alt="Кубок турнира">
 </div>
@@ -793,6 +801,7 @@ document.getElementById('tournamentCreateRow').classList.add('visible');
 document.getElementById('btnDeleteTournament').classList.add('visible');
 document.getElementById('trophyToggleBtn').classList.add('visible');
 document.getElementById('renameTournamentIcon').style.display = 'inline-block';
+document.getElementById('cancelRenameIcon').style.display = 'inline-block';
 renderTrophy();
 renderBracket();
 }
@@ -832,11 +841,14 @@ document.getElementById('noTournamentMsg').style.display = 'none';
 document.getElementById('tournamentWrapper').style.display = '';
 });
 }
+// === ФУНКЦИИ ПЕРЕИМЕНОВАНИЯ ===
 window.enableRenameTournament = function() {
 if (!isAdmin) return;
 var titleEl = document.getElementById('tournamentTitle');
 var currentName = titleEl.textContent;
-titleEl.innerHTML = '<input type="text" id="renameInput" value="' + escapeHtml(currentName) + '" style="font-size:28px; font-weight:800; text-transform:uppercase; letter-spacing:2px; background:rgba(0,0,0,0.6); color:#fff; border:2px solid #ffd700; border-radius:8px; padding:4px 12px; width:320px; text-align:center; font-family:\'Inter\', sans-serif;"> <button onclick="saveTournamentName()" style="margin-left:8px; padding:6px 16px; background:#27ae60; color:#fff; border:none; border-radius:8px; cursor:pointer; font-weight:700; font-size:16px;">💾</button>';
+// Сохраняем исходное название для возможной отмены
+titleEl.setAttribute('data-original-name', currentName);
+titleEl.innerHTML = '<input type="text" id="renameInput" value="' + escapeHtml(currentName) + '" style="font-size:28px; font-weight:800; text-transform:uppercase; letter-spacing:2px; background:rgba(0,0,0,0.6); color:#fff; border:2px solid #ffd700; border-radius:8px; padding:4px 12px; width:320px; text-align:center; font-family:\'Inter\', sans-serif;"> <button onclick="saveTournamentName()" style="margin-left:8px; padding:6px 16px; background:#27ae60; color:#fff; border:none; border-radius:8px; cursor:pointer; font-weight:700; font-size:16px;">💾</button> <button onclick="cancelRenameTournament()" style="margin-left:4px; padding:6px 16px; background:#c0392b; color:#fff; border:none; border-radius:8px; cursor:pointer; font-weight:700; font-size:16px;">✖</button>';
 document.getElementById('renameInput').focus();
 };
 window.saveTournamentName = function() {
@@ -850,6 +862,13 @@ document.getElementById('tournamentTitle').textContent = newName;
 populateTournamentSelect(currentTournamentId);
 });
 };
+// === НОВАЯ ФУНКЦИЯ: ОТМЕНА ПЕРЕИМЕНОВАНИЯ ===
+window.cancelRenameTournament = function() {
+var titleEl = document.getElementById('tournamentTitle');
+var originalName = titleEl.getAttribute('data-original-name') || (tournaments[currentTournamentId] && tournaments[currentTournamentId].name) || '';
+titleEl.textContent = originalName;
+};
+// === ФУНКЦИИ КУБКА ===
 window.showTrophyPopup = function() {
 if (!isAdmin) return;
 document.getElementById('trophyPopup').classList.add('active');
@@ -1043,6 +1062,7 @@ document.getElementById('tournamentCreateRow').classList.remove('visible');
 document.getElementById('btnDeleteTournament').classList.remove('visible');
 document.getElementById('trophyToggleBtn').classList.remove('visible');
 document.getElementById('renameTournamentIcon').style.display = 'none';
+document.getElementById('cancelRenameIcon').style.display = 'none';
 renderBracket();
 };
 window.onStartClick = function() {
