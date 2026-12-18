@@ -33,9 +33,9 @@ cursor: pointer; font-size: 18px; display: none;
 transition: transform 0.2s; z-index: 10;
 }
 .rename-icon:hover { transform: scale(1.2); }
-/* === НОВЫЙ СТИЛЬ: КРЕСТИК ОТМЕНЫ === */
+/* === НОВЫЙ СТИЛЬ: КРЕСТИК ОТМЕНЫ ПЕРЕИМЕНОВАНИЯ === */
 .cancel-rename-icon {
-position: absolute; top: 35px; right: 55px;
+position: absolute; top: 35px; right: 50px;
 cursor: pointer; font-size: 18px; display: none;
 transition: transform 0.2s; z-index: 10;
 color: #ff6b6b;
@@ -848,7 +848,7 @@ var titleEl = document.getElementById('tournamentTitle');
 var currentName = titleEl.textContent;
 // Сохраняем исходное название для возможной отмены
 titleEl.setAttribute('data-original-name', currentName);
-titleEl.innerHTML = '<input type="text" id="renameInput" value="' + escapeHtml(currentName) + '" style="font-size:28px; font-weight:800; text-transform:uppercase; letter-spacing:2px; background:rgba(0,0,0,0.6); color:#fff; border:2px solid #ffd700; border-radius:8px; padding:4px 12px; width:320px; text-align:center; font-family:\'Inter\', sans-serif;"> <button onclick="saveTournamentName()" style="margin-left:8px; padding:6px 16px; background:#27ae60; color:#fff; border:none; border-radius:8px; cursor:pointer; font-weight:700; font-size:16px;">💾</button> <button onclick="cancelRenameTournament()" style="margin-left:4px; padding:6px 16px; background:#c0392b; color:#fff; border:none; border-radius:8px; cursor:pointer; font-weight:700; font-size:16px;">✖</button>';
+titleEl.innerHTML = '<input type="text" id="renameInput" value="' + escapeHtml(currentName) + '" style="font-size:28px; font-weight:800; text-transform:uppercase; letter-spacing:2px; background:rgba(0,0,0,0.6); color:#fff; border:2px solid #ffd700; border-radius:8px; padding:4px 12px; width:320px; text-align:center; font-family:\'Inter\', sans-serif;"> <button onclick="saveTournamentName()" style="margin-left:8px; padding:6px 16px; background:#27ae60; color:#fff; border:none; border-radius:8px; cursor:pointer; font-weight:700; font-size:16px;">💾</button>';
 document.getElementById('renameInput').focus();
 };
 window.saveTournamentName = function() {
@@ -862,8 +862,9 @@ document.getElementById('tournamentTitle').textContent = newName;
 populateTournamentSelect(currentTournamentId);
 });
 };
-// === НОВАЯ ФУНКЦИЯ: ОТМЕНА ПЕРЕИМЕНОВАНИЯ ===
+// === ФУНКЦИЯ ОТМЕНЫ ПЕРЕИМЕНОВАНИЯ ===
 window.cancelRenameTournament = function() {
+if (!isAdmin) return;
 var titleEl = document.getElementById('tournamentTitle');
 var originalName = titleEl.getAttribute('data-original-name') || (tournaments[currentTournamentId] && tournaments[currentTournamentId].name) || '';
 titleEl.textContent = originalName;
