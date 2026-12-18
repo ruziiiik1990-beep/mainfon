@@ -33,15 +33,6 @@ transition: transform 0.2s; z-index: 10;
 vertical-align: middle; margin-left: 10px;
 }
 .rename-icon:hover { transform: scale(1.2); }
-/* === ДОБАВЛЕН СТИЛЬ: КРЕСТИК ОТМЕНЫ ПЕРЕИМЕНОВАНИЯ === */
-.cancel-rename-icon {
-cursor: pointer; font-size: 18px; display: none;
-transition: transform 0.2s; z-index: 10;
-vertical-align: middle; margin-left: 10px;
-color: #ff6b6b;
-}
-.cancel-rename-icon:hover { transform: scale(1.2); color: #ff3333; }
-/* ========================================== */
 .trophy-container {
 text-align: center; margin: -22px auto 2px; padding: 0 20px; display: none;
 }
@@ -56,6 +47,65 @@ padding: 20px; z-index: 10000; display: none; box-shadow: 0 12px 40px rgba(0,0,0
 max-height: 90vh; overflow-y: auto; min-width: 320px;
 }
 .trophy-popup.active { display: block; }
+/* === НОВЫЕ СТИЛИ: ПОИСК ПОЛЬЗОВАТЕЛЕЙ === */
+.user-search-popup {
+position: fixed; top: 50%; left: 50%; transform: translate(-50%,-50%);
+background: #1a1a2e; border: 1px solid rgba(255,215,0,0.4); border-radius: 14px;
+padding: 20px; z-index: 10001; display: none; box-shadow: 0 12px 40px rgba(0,0,0,0.8);
+max-height: 90vh; overflow-y: auto; min-width: 360px; max-width: 500px; width: 90vw;
+}
+.user-search-popup.active { display: block; }
+.user-search-popup-title {
+font-size: 16px; font-weight: 700; color: #ffd700; text-align: center;
+margin-bottom: 14px; text-transform: uppercase; letter-spacing: 1px;
+}
+.user-search-input {
+width: 100%; padding: 10px 14px; border: 1px solid rgba(255,215,0,0.3);
+border-radius: 8px; background: rgba(0,0,0,0.4); color: #fff;
+font-size: 14px; font-family: 'Inter', sans-serif; outline: none;
+margin-bottom: 12px; box-sizing: border-box;
+}
+.user-search-input:focus { border-color: rgba(255,215,0,0.6); }
+.user-search-input::placeholder { color: rgba(255,255,255,0.4); }
+.user-search-list {
+max-height: 400px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px;
+}
+.user-search-list::-webkit-scrollbar { width: 6px; }
+.user-search-list::-webkit-scrollbar-track { background: rgba(255,255,255,0.05); }
+.user-search-list::-webkit-scrollbar-thumb { background: rgba(255,215,0,0.3); border-radius: 3px; }
+.user-search-item {
+display: flex; align-items: center; gap: 10px;
+padding: 10px 12px; background: rgba(255,255,255,0.06);
+border: 1px solid rgba(255,255,255,0.1); border-radius: 8px;
+cursor: pointer; transition: all 0.2s;
+}
+.user-search-item:hover:not(.disabled) {
+background: rgba(255,215,0,0.15); border-color: rgba(255,215,0,0.4);
+transform: translateY(-1px);
+}
+.user-search-item.disabled {
+opacity: 0.5; cursor: not-allowed;
+background: rgba(255,255,255,0.03);
+}
+.user-search-avatar {
+width: 32px; height: 32px; border-radius: 50%;
+background: linear-gradient(135deg, #4a90d9, #6fb3ff);
+display: flex; align-items: center; justify-content: center;
+font-size: 14px; font-weight: 700; color: #fff; flex-shrink: 0;
+}
+.user-search-nick {
+flex: 1; font-size: 14px; font-weight: 600; color: #fff;
+overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.user-search-badge {
+font-size: 10px; font-weight: 700; padding: 2px 8px;
+border-radius: 4px; background: rgba(255,107,107,0.2);
+color: #ff6b6b; text-transform: uppercase; letter-spacing: 0.5px;
+}
+.user-search-empty {
+text-align: center; padding: 20px; color: rgba(255,255,255,0.4);
+font-size: 13px; font-style: italic;
+}
 /* ========================================== */
 .tournament-create-row {
 max-width: 850px; margin: 0 auto 16px; padding: 0 20px; display: none; align-items: center; gap: 10px; flex-wrap: wrap;
@@ -316,6 +366,21 @@ margin-right: auto;
 .participant-del { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); background: rgba(255,80,80,0.2); border: none; color: #ff6b6b; font-size: 16px; cursor: pointer; width: 24px; height: 24px; border-radius: 50%; display: none; align-items: center; justify-content: center; line-height: 1; }
 .participant-item:hover .participant-del { display: flex; }
 .participant-del:hover { background: rgba(255,80,80,0.4); }
+/* === КЛИКАБЕЛЬНАЯ ПУСТАЯ СТРОКА ДЛЯ АДМИНА === */
+.participant-item.admin-clickable {
+cursor: pointer;
+border: 1px dashed rgba(255,215,0,0.3);
+transition: all 0.2s;
+}
+.participant-item.admin-clickable:hover {
+background: rgba(255,215,0,0.1);
+border-color: rgba(255,215,0,0.6);
+transform: translateY(-1px);
+}
+.participant-item.admin-clickable:hover .participant-avatar {
+background: linear-gradient(135deg, #b8860b, #daa520);
+}
+/* ========================================== */
 .winner-logo-section { display: flex; justify-content: center; padding: 8px 0 4px; }
 .winner-logo-section img { width: 32px; height: 32px; border-radius: 50%; border: 2px solid #66bb6a; box-shadow: 0 0 12px rgba(102,187,106,0.7); animation: pulse-win 2s ease-in-out infinite; }
 .winner-logo-section.admin-can-cancel img { cursor: pointer; border-color: #ff6b6b; box-shadow: 0 0 12px rgba(255,107,107,0.6); }
@@ -510,7 +575,6 @@ text-decoration: underline;
 <div style="text-align: center;">
 <div class="tournament-title" id="tournamentTitle"></div>
 <span class="rename-icon" id="renameTournamentIcon" onclick="enableRenameTournament()">✏️</span>
-<span class="cancel-rename-icon" id="cancelRenameIcon" onclick="cancelRenameTournament()" title="Отменить переименование">✖</span>
 </div>
 <div class="trophy-container" id="trophyContainer">
 <img id="trophyImage" src="" alt="Кубок турнира">
@@ -545,6 +609,18 @@ text-decoration: underline;
 <button class="btn-delete-tournament visible" style="padding: 8px 20px; font-size: 13px;" onclick="removeTrophy()">🗑 Удалить текущий кубок</button>
 </div>
 </div>
+
+<!-- === НОВОЕ ОКНО: ПОИСК ПОЛЬЗОВАТЕЛЕЙ === -->
+<div class="user-search-popup" id="userSearchPopup">
+<button class="prize-popup-close" onclick="closeUserSearchPopup()">&times;</button>
+<div class="user-search-popup-title">Поиск пользователя</div>
+<input type="text" class="user-search-input" id="userSearchInput" placeholder="Начните вводить ник..." oninput="filterUserSearch()">
+<div class="user-search-list" id="userSearchList">
+<div class="user-search-empty">Загрузка пользователей...</div>
+</div>
+</div>
+<!-- ======================================== -->
+
 <div class="prize-popup" id="prizePopup">
 <button class="prize-popup-close" onclick="closePrizePopup()">&times;</button>
 <div id="prizePopupContent">
@@ -643,6 +719,10 @@ var allMatches = {};
 var tournaments = {};
 var prizesEnabled = false;
 var efMatchIds = ['ef_w1','ef_w2','ef_w3','ef_w4','ef_e1','ef_e2','ef_e3','ef_e4'];
+// === НОВОЕ: ХРАНИЛИЩЕ ВСЕХ ПОЛЬЗОВАТЕЛЕЙ САЙТА ===
+var allSiteUsers = [];
+var userSearchTarget = null; // { mid, side, index } - куда добавлять выбранного пользователя
+// ==================================================
 var PRIZE_SKINS_WINNER = [
 { url: 'pngwin/ak-47_poljot_zhuravlja.png', name: 'AK-47 Полёт журавля' },
 { url: 'pngwin/m4a1-s_dikij_tusovshhik.png', name: 'M4A1-S Дикий тусовщик' },
@@ -803,7 +883,6 @@ document.getElementById('tournamentCreateRow').classList.add('visible');
 document.getElementById('btnDeleteTournament').classList.add('visible');
 document.getElementById('trophyToggleBtn').classList.add('visible');
 document.getElementById('renameTournamentIcon').style.display = 'inline-block';
-document.getElementById('cancelRenameIcon').style.display = 'inline-block';
 renderTrophy();
 renderBracket();
 }
@@ -843,13 +922,10 @@ document.getElementById('noTournamentMsg').style.display = 'none';
 document.getElementById('tournamentWrapper').style.display = '';
 });
 }
-// === ФУНКЦИИ ПЕРЕИМЕНОВАНИЯ ===
 window.enableRenameTournament = function() {
 if (!isAdmin) return;
 var titleEl = document.getElementById('tournamentTitle');
 var currentName = titleEl.textContent;
-// Сохраняем исходное название для возможной отмены
-titleEl.setAttribute('data-original-name', currentName);
 titleEl.innerHTML = '<input type="text" id="renameInput" value="' + escapeHtml(currentName) + '" style="font-size:28px; font-weight:800; text-transform:uppercase; letter-spacing:2px; background:rgba(0,0,0,0.6); color:#fff; border:2px solid #ffd700; border-radius:8px; padding:4px 12px; width:320px; text-align:center; font-family:\'Inter\', sans-serif;"> <button onclick="saveTournamentName()" style="margin-left:8px; padding:6px 16px; background:#27ae60; color:#fff; border:none; border-radius:8px; cursor:pointer; font-weight:700; font-size:16px;">💾</button>';
 document.getElementById('renameInput').focus();
 };
@@ -864,14 +940,6 @@ document.getElementById('tournamentTitle').textContent = newName;
 populateTournamentSelect(currentTournamentId);
 });
 };
-// === НОВАЯ ФУНКЦИЯ: ОТМЕНА ПЕРЕИМЕНОВАНИЯ ===
-window.cancelRenameTournament = function() {
-if (!isAdmin) return;
-var titleEl = document.getElementById('tournamentTitle');
-var originalName = titleEl.getAttribute('data-original-name') || (tournaments[currentTournamentId] && tournaments[currentTournamentId].name) || '';
-titleEl.textContent = originalName;
-};
-// === ФУНКЦИИ КУБКА ===
 window.showTrophyPopup = function() {
 if (!isAdmin) return;
 document.getElementById('trophyPopup').classList.add('active');
@@ -910,6 +978,168 @@ img.src = trophyUrl;
 container.style.display = 'none';
 }
 }
+
+// === НОВЫЕ ФУНКЦИИ: ПОИСК ПОЛЬЗОВАТЕЛЕЙ ===
+function loadAllSiteUsers() {
+return Promise.all([
+db.ref('users').once('value'),
+db.ref('playoff/playerIds').once('value'),
+db.ref('playoff/tournaments').once('value')
+]).then(function(snaps) {
+var usersData = snaps[0].val() || {};
+var playerIdsData = snaps[1].val() || {};
+var tournamentsData = snaps[2].val() || {};
+var usersMap = {};
+Object.keys(usersData).forEach(function(uid) {
+var u = usersData[uid];
+if (!u) return;
+var nick = u.nick || (u.email ? u.email.split('@')[0] : null);
+if (!nick) return;
+var key = String(nick).trim().toLowerCase();
+usersMap[key] = { uid: uid, nick: String(nick).trim(), createdAt: u.createdAt || u.regDate || 0 };
+});
+Object.keys(playerIdsData).forEach(function(encNick) {
+var nick = decodeURIComponent(encNick);
+var uid = playerIdsData[encNick];
+var key = String(nick).trim().toLowerCase();
+if (!usersMap[key]) {
+usersMap[key] = { uid: uid, nick: String(nick).trim(), createdAt: 0 };
+} else if (!usersMap[key].uid && uid) {
+usersMap[key].uid = uid;
+}
+});
+Object.keys(tournamentsData).forEach(function(tid) {
+var t = tournamentsData[tid];
+if (!t || !t.matches) return;
+Object.keys(t.matches).forEach(function(mid) {
+var m = t.matches[mid];
+if (!m) return;
+['left', 'right'].forEach(function(side) {
+var arr = m[side] || [];
+arr.forEach(function(nick) {
+if (!nick) return;
+var key = String(nick).trim().toLowerCase();
+if (!usersMap[key]) {
+usersMap[key] = { uid: null, nick: String(nick).trim(), createdAt: 0 };
+}
+});
+});
+});
+});
+allSiteUsers = Object.keys(usersMap).map(function(k) { return usersMap[k]; });
+allSiteUsers.sort(function(a, b) {
+if (a.createdAt && b.createdAt) return b.createdAt - a.createdAt;
+return 0;
+});
+});
+}
+
+window.openUserSearchPopup = function(mid, side, index) {
+if (!isAdmin) return;
+userSearchTarget = { mid: mid, side: side, index: index };
+document.getElementById('userSearchInput').value = '';
+document.getElementById('userSearchList').innerHTML = '<div class="user-search-empty">Загрузка пользователей...</div>';
+document.getElementById('userSearchPopup').classList.add('active');
+loadAllSiteUsers().then(function() {
+renderUserSearchList('');
+document.getElementById('userSearchInput').focus();
+}).catch(function(err) {
+document.getElementById('userSearchList').innerHTML = '<div class="user-search-empty">Ошибка загрузки: ' + escapeHtml(err.message) + '</div>';
+});
+};
+
+window.closeUserSearchPopup = function() {
+document.getElementById('userSearchPopup').classList.remove('active');
+userSearchTarget = null;
+};
+
+window.filterUserSearch = function() {
+var query = document.getElementById('userSearchInput').value.trim().toLowerCase();
+renderUserSearchList(query);
+};
+
+function renderUserSearchList(query) {
+var listEl = document.getElementById('userSearchList');
+var filtered = allSiteUsers.filter(function(u) {
+if (!query) return true;
+return u.nick.toLowerCase().indexOf(query) !== -1;
+});
+if (filtered.length === 0) {
+listEl.innerHTML = '<div class="user-search-empty">Пользователи не найдены</div>';
+return;
+}
+// Сортируем: сначала те, кто НЕ участвует в турнире, потом участвующие
+var currentTournamentUsers = getCurrentTournamentUsers();
+filtered.sort(function(a, b) {
+var aIn = currentTournamentUsers.indexOf(a.nick.toLowerCase()) !== -1;
+var bIn = currentTournamentUsers.indexOf(b.nick.toLowerCase()) !== -1;
+if (aIn && !bIn) return 1;
+if (!aIn && bIn) return -1;
+return 0;
+});
+var html = '';
+filtered.forEach(function(u) {
+var isInTournament = currentTournamentUsers.indexOf(u.nick.toLowerCase()) !== -1;
+var disabledClass = isInTournament ? ' disabled' : '';
+var badge = isInTournament ? '<span class="user-search-badge">уже в турнире</span>' : '';
+var initial = u.nick.charAt(0).toUpperCase();
+var onclick = isInTournament ? '' : ' onclick="selectUserFromSearch(\'' + escapeHtml(u.nick).replace(/'/g, "\\'") + '\')"';
+html += '<div class="user-search-item' + disabledClass + '"' + onclick + '>'
++ '<div class="user-search-avatar">' + escapeHtml(initial) + '</div>'
++ '<div class="user-search-nick">' + escapeHtml(u.nick) + '</div>'
++ badge
++ '</div>';
+});
+listEl.innerHTML = html;
+}
+
+function getCurrentTournamentUsers() {
+var users = [];
+if (!currentTournamentId) return users;
+var t = tournaments[currentTournamentId];
+if (!t || !t.matches) return users;
+Object.keys(t.matches).forEach(function(mid) {
+var m = t.matches[mid];
+if (!m) return;
+['left', 'right'].forEach(function(side) {
+var arr = m[side] || [];
+arr.forEach(function(nick) {
+if (nick) users.push(String(nick).toLowerCase());
+});
+});
+});
+return users;
+}
+
+window.selectUserFromSearch = function(nick) {
+if (!isAdmin || !userSearchTarget) return;
+var mid = userSearchTarget.mid;
+var side = userSearchTarget.side;
+var index = userSearchTarget.index;
+var arr = (allMatches[mid] || {})[side] || [];
+if (arr.length >= MAX_PLAYERS) { alert('Команда заполнена!'); return; }
+// Проверяем, что строка действительно пустая
+if (index >= arr.length) {
+// Добавляем в конец
+arr.push(nick);
+} else if (!arr[index]) {
+arr[index] = nick;
+} else {
+alert('Эта строка уже занята!');
+return;
+}
+db.ref(tPath('matches/' + mid + '/' + side)).set(arr).then(function() {
+allMatches[mid] = allMatches[mid] || {};
+allMatches[mid][side] = arr;
+syncMap(mid, allMatches[mid]);
+closeUserSearchPopup();
+openModal(document.querySelector('[data-match-id="' + mid + '"]'));
+renderBracket();
+updateJoinSection();
+});
+};
+// ============================================
+
 window.switchTournament = function() {
 var sel = document.getElementById('tournamentSelect');
 var id = sel.value;
@@ -1065,7 +1295,6 @@ document.getElementById('tournamentCreateRow').classList.remove('visible');
 document.getElementById('btnDeleteTournament').classList.remove('visible');
 document.getElementById('trophyToggleBtn').classList.remove('visible');
 document.getElementById('renameTournamentIcon').style.display = 'none';
-document.getElementById('cancelRenameIcon').style.display = 'none';
 renderBracket();
 };
 window.onStartClick = function() {
@@ -1399,7 +1628,15 @@ anticheatBtn = '<button class="anticheat-plus-btn" style="padding: 2px 8px; font
 if (isFinal && nick && prizesEnabled) {
 prizeBtn = '<button class="prize-btn" onclick="event.stopPropagation();showPrizePopup()" title="Призы">🎁</button>';
 }
-html += '<li class="participant-item'+(isMe?' is-me':'')+'">' + anticheatBtn + '<div class="participant-avatar" style="'+(nick?'':'opacity:0.3;')+'background:'+bg+'">'+av+'</div><span class="participant-num">#'+num+'</span> '+(nick?'<a class="participant-link" href="'+profileLink(nick)+'" target="_blank">'+escapeHtml(nick)+'</a>'+mb:'<span style="color:rgba(255,255,255,0.25)">Свободно</span>')+prizeBtn+del+'</li>';
+// === НОВОЕ: кликабельная пустая строка для админа ===
+var clickableAttr = '';
+var clickableClass = '';
+if (isAdmin && !nick) {
+clickableClass = ' admin-clickable';
+clickableAttr = ' onclick="event.stopPropagation(); openUserSearchPopup(\'' + mid + '\',\'' + side + '\',' + i + ')"';
+}
+// ====================================================
+html += '<li class="participant-item' + clickableClass + (isMe?' is-me':'') + '"' + clickableAttr + '>' + anticheatBtn + '<div class="participant-avatar" style="'+(nick?'':'opacity:0.3;')+'background:'+bg+'">'+av+'</div><span class="participant-num">#'+num+'</span> '+(nick?'<a class="participant-link" href="'+profileLink(nick)+'" target="_blank" onclick="event.stopPropagation()">'+escapeHtml(nick)+'</a>'+mb:'<span style="color:rgba(255,255,255,0.25)">Свободно</span>')+prizeBtn+del+'</li>';
 }
 return html;
 }
@@ -1595,11 +1832,12 @@ var ps = document.querySelector('.prize-winner-section'); if (ps) ps.remove();
 }
 document.getElementById('teamModalClose').addEventListener('click', closeModal);
 document.getElementById('teamModalOverlay').addEventListener('click', function(e) { if (e.target === this) closeModal(); });
-document.addEventListener('keydown', function(e) { if (e.key === 'Escape') { closeModal(); closePrizePopup(); closeTrophyPopup(); } });
+document.addEventListener('keydown', function(e) { if (e.key === 'Escape') { closeModal(); closePrizePopup(); closeTrophyPopup(); closeUserSearchPopup(); } });
 document.getElementById('commonChatSend').addEventListener('click', function(e) { e.stopPropagation(); sendMsg(); });
 document.getElementById('commonChatInput').addEventListener('keydown', function(e) { if (e.key === 'Enter') { e.stopPropagation(); sendMsg(); } });
 document.getElementById('prizePopup').addEventListener('click', function(e) { if (e.target === this) closePrizePopup(); });
 document.getElementById('trophyPopup').addEventListener('click', function(e) { if (e.target === this) closeTrophyPopup(); });
+document.getElementById('userSearchPopup').addEventListener('click', function(e) { if (e.target === this) closeUserSearchPopup(); });
 var matchesListener = null;
 function listenToMatches() {
 if (matchesListener) { matchesListener.off(); }
