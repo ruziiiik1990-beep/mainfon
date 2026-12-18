@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Участники — 4ak4ak</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background-color: #13151c;
+            background-image: url('https://githubusercontent.com');
+            background-size: cover;
+            background-position: center top;
+            background-attachment: fixed;
+            background-repeat: no-repeat;
+            min-height: 100vh;
+            font-family: 'Segoe UI', sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 40px 15px 60px;
+            perspective: 1200px;
+            color: #ffffff;
+        }
+
+        .top-nav {
+            width: 100%;
+            max-width: 650px;
+            margin-bottom: 16px;
+            display: flex;
+            justify-content: flex-start;
+        }
+
+        .back-link {
+            color: #94a3b8;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+            background: rgba(19, 21, 28, 0.85);
+            border: 1px solid rgba(59, 130, 246, 0.3);
+            padding: 8px 16px;
+            border-radius: 10px;
+            transition: all 0.25s ease;
+        }
+
+        .back-link:hover {
+            color: #ffffff;
+            border-color: #3b82f6;
+            box-shadow: 0 0 12px rgba(59, 130, 246, 0.4);
+        }
+
+        .card {
+            position: relative;
+            width: 100%;
+            max-width: 650px;
+            background: #13151c !important;
+            border: 1px solid rgba(59, 130, 246, 0.2);
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.75);
+            backdrop-filter: blur(10px);
+            transform-style: preserve-3d;
+            transition: transform 0.25s ease-out, border-color 0.5s ease;
+        }
+
+        .wrapper {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border-radius: 16px;
+            pointer-events: none;
+            transform-style: preserve-3d;
+        }
+
+        .wrapper::before, .wrapper::after {
+            content: "";
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%) translateZ(-1px);
+            width: 80%;
+            background: linear-gradient(90deg, transparent, #3b82f6, transparent);
+            filter: blur(20px);
+            opacity: 0;
+            transition: opacity 0.5s ease, height 0.5s ease;
+        }
+
+        .wrapper::before { top: -5px; height: 5px; }
+        .wrapper::after { bottom: -5px; height: 5px; }
+
+        .card:hover .wrapper::before,
+        .card:hover .wrapper::after {
+            opacity: 1;
+        }
+
+        .card:hover .wrapper::after {
+            height: 120px;
+            background: linear-gradient(180deg, transparent, rgba(59, 130, 246, 0.4));
+        }
+
+        .card:hover {
+            border-color: rgba(59, 130, 246, 0.6);
+        }
+
+        .main-header-title {
+            text-align: center;
+            font-size: 22px;
+            font-weight: 800;
+            color: #3b82f6;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            margin-bottom: 8px;
+            text-shadow: 0 0 10px rgba(59, 130, 246, 0.5);
+        }
+
+        .total-counter {
+            text-align: center;
+            font-size: 13px;
+            color: #94a3b8;
+            margin-bottom: 20px;
+        }
+
+        .total-counter span {
+            color: #facc15;
+            font-weight: 700;
+        }
+
+        .league-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        .league-tab {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(59, 130, 246, 0.25);
+            color: #94a3b8;
+            padding: 8px 12px;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        .league-tab:hover {
+            color: #ffffff;
+            border-color: rgba(59, 130, 246, 0.6);
+            background: rgba(59, 130, 246, 0.12);
+        }
+
+        .league-tab.active {
+            background: rgba(59, 130, 246, 0.22);
+            border-color: #3b82f6;
+            color: #ffffff;
+            box-shadow: 0 0 12px rgba(59, 130, 246, 0.35);
+        }
+
+        .league-tab .tab-count {
+            display: block;
+            font-size: 11px;
+            font-weight: 600;
+            color: #facc15;
+            margin-top: 2px;
+        }
+        .table-scroll {
+            max-height: 620px;
+            overflow-y: auto;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .table-scroll::-webkit-scrollbar {
+            width: 6px;
+        }
+        .table-scroll::-webkit-scrollbar-track {
+            background: #13151c;
+        }
+        .table-scroll::-webkit-scrollbar-thumb {
+            background: rgba(59, 130, 246, 0.4);
+            border-radius: 3px;
+        }
+        .table-scroll::-webkit-scrollbar-thumb:hover {
+            background: #3b82f6;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: center;
+            color: #ffffff;
+            background: #13151c !important;
+        }
+
+        thead th {
+            position: sticky;
+            top: 0;
+            z-index: 2;
+            font-size: 13px;
+            color: #94a3b8;
+            letter-spacing: 1px;
+            padding: 14px 5px;
+            text-transform: uppercase;
+            border-bottom: 2px solid rgba(255, 255, 255, 0.1);
+            background: #13151c !important;
+        }
+
+        td {
+            padding: 11px 8px;
+            font-size: 15px;
+            font-weight: 500;
+            background: #13151c !important;
+        }
+
+        tr {
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            background: #13151c !important;
+        }
+
+        tr:hover td {
+            background: rgba(59, 130, 246, 0.07) !important;
+        }
+
+        .rank {
+            color: #94a3b8;
+            font-weight: bold;
+        }
+
+        .user-link {
+            color: #ffffff;
+            text-decoration: none;
+            font-weight: 600;
+            transition: color 0.2s ease, text-shadow 0.2s ease;
+        }
+
+        .user-link:hover {
+            color: #3b82f6;
+            text-shadow: 0 0 8px rgba(59, 130, 246, 0.5);
+        }
+
+        .empty-dash {
+            color: #576575;
+            font-weight: 600;
+            user-select: none;
+        }
+
+        .footer-text {
+            text-align: center;
+            font-size: 12px;
+            color: #576575;
+            margin-top: 18px;
+            letter-spacing: 0.5px;
+            background: #13151c !important;
+        }
+    </style>
+</head>
+<body>
+
+<div class="top-nav">
+    <a href="index.html" class="back-link">← На главную</a>
+</div>
+
+<div class="card" id="tableCard">
+    <div class="wrapper"></div>
+    <div class="main-header-title">Участники проекта</div>
+    <div class="total-counter" id="totalCounter">Загрузка списка участников...</div>
+
+    <div class="league-tabs" id="leagueTabs"></div>
+
+    <div class="table-scroll" id="tableScroll">
+        <table>
+            <thead>
+                <tr>
+                    <th style="width: 22%;">#</th>
+                    <th style="width: 78%;">ИГРОК</th>
+                </tr>
+            </thead>
+            <tbody id="usersTableBody">
+                <tr>
+                    <td colspan="2" class="empty-dash">Загрузка...</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="footer-text" id="leagueInfoFooter">League 1 · Места 1 — 1700</div>
+</div>
+<script src="https://gstatic.com"></script>
+<script src="https://gstatic.com"></script>
+<script>
+(function() {
+    var firebaseConfig = {
+        apiKey: "AIzaSyDQMXKc1q4SQYIKlhqzPmB9-h0rCV90Itk",
+        authDomain: "https://firebaseapp.com",
+        databaseURL: "https://firebasedatabase.app",
+        projectId: "ak4ak-8be45",
+        storageBucket: "ak4ak-8be45.firebasestorage.app",
+        messagingSenderId: "408070680295",
+        appId: "1:408070680295:web:77b9656094e330b803bc42",
+        measurementId: "G-4H84P5N6RY"
+    };
+    firebase.initializeApp(firebaseConfig);
+    var db = firebase.database();
+
+    var LEAGUES = [
+        { id: 1, name: 'League 1', start: 0,    limit: 1700 },
+        { id: 2, name: 'League 2', start: 1700, limit: 1700 },
+        { id: 3, name: 'League 3', start: 3400, limit: 1800 },
+        { id: 4, name: 'League 4', start: 5200, limit: 1800 },
+        { id: 5, name: 'League 5', start: 7000, limit: 2000 }
+    ];
+
+    var allUsers = [];
+    var currentLeagueIndex = 0;
+
+    function escapeHtml(text) {
+        if (!text) return '';
+        return String(text)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#039;');
+    }
+
+    function renderTabs() {
+        var tabsEl = document.getElementById('leagueTabs');
+        var html = '';
+        LEAGUES.forEach(function(league, idx) {
+            var slice = allUsers.slice(league.start, league.start + league.limit);
+            var activeClass = idx === currentLeagueIndex ? ' active' : '';
+            html += '<button class="league-tab' + activeClass + '" onclick="selectLeague(' + idx + ')">'
+                  + league.name
+                  + '<span class="tab-count">' + slice.length + ' / ' + league.limit + '</span>'
+                  + '</button>';
+        });
+        tabsEl.innerHTML = html;
+    }
+
+    window.selectLeague = function(idx) {
+        currentLeagueIndex = idx;
+        renderTabs();
+        renderTable();
+        document.getElementById('tableScroll').scrollTop = 0;
+    };
+
+    function renderTable() {
+        var league = LEAGUES[currentLeagueIndex];
+        var tbody = document.getElementById('usersTableBody');
+        var rowsHtml = '';
+
+        for (var i = 0; i < league.limit; i++) {
+            var globalIndex = league.start + i;
+            var displayNum = globalIndex + 1;
+            var user = allUsers[globalIndex];
+
+            if (user) {
+                var profileHref = 'profile.html?uid=' + encodeURIComponent(user.uid);
+                rowsHtml += '<tr>'
+                          + '<td class="rank">' + displayNum + '</td>'
+                          + '<td><a class="user-link" href="' + profileHref + '">' + escapeHtml(user.nick) + '</a></td>'
+                          + '</tr>';
+            } else {
+                rowsHtml += '<tr>'
+                          + '<td class="rank">' + displayNum + '</td>'
+                          + '<td class="empty-dash">—</td>'
+                          + '</tr>';
+            }
+        }
+
+        tbody.innerHTML = rowsHtml;
+
+        var filledCount = allUsers.slice(league.start, league.start + league.limit).length;
+        var endNum = league.start + league.limit;
+        document.getElementById('leagueInfoFooter').textContent =
+            league.name + ' · Участников: ' + filledCount + ' из ' + league.limit + ' (Места ' + (league.start + 1) + ' — ' + endNum + ')';
+    }
+
+    db.ref('users').on('value', function(snap) {
+        var data = snap.val() || {};
+        var list = [];
+
+        Object.keys(data).forEach(function(uid) {
+            var u = data[uid];
+            if (!u) return;
+            var nick = u.nick || (u.email ? u.email.split('@')[0] : null);
+            if (!nick) return;
+            list.push({
+                uid: uid,
+                nick: nick,
+                createdAt: u.createdAt || u.regDate || 0
+            });
+        });
+
+        list.sort(function(a, b) {
+            if (a.createdAt && b.createdAt) return a.createdAt - b.createdAt;
+            return 0;
+        });
+
+        allUsers = list;
+        document.getElementById('totalCounter').innerHTML = 'Всего зарегистрировано: <span>' + allUsers.length + '</span>';
+        renderTabs();
+        renderTable();
+    });
+
+    var card = document.getElementById('tableCard');
+    window.addEventListener('mousemove', function(e) {
+        var x = (e.clientX / window.innerWidth) - 0.5;
+        var y = (e.clientY / window.innerHeight) - 0.5;
+        card.style.transform = 'rotateX(' + (-y * 8) + 'deg) rotateY(' + (x * 8) + 'deg)';
+    });
+    card.addEventListener('mouseleave', function() {
+        card.style.transform = 'rotateX(0deg) rotateY(0deg)';
+    });
+})();
+</script>
+
+</body>
+</html>
