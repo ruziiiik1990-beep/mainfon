@@ -316,218 +316,242 @@ tbody tr:hover td {
 
     <div class="footer-text" id="leagueInfoFooter">League 1 · Места 1 — 1700</div>
 </div>
-<script>
-(function() {
-    function loadScript(src, cb) {
-        var s = document.createElement('script');
-        s.src = src;
-        s.onload = cb;
-        s.onerror = function() {
-            document.getElementById('totalCounter').textContent = 'Ошибка загрузки скрипта Firebase.';
-        };
-        document.head.appendChild(s);
+<script type="module">
+    const fbVer = '10.8.0';
+    const fbHost = ['www', 'gstatic', 'com'].join('.');
+    const fbBase = `https://${fbHost}/firebasejs/${fbVer}`;
+
+    const [{ initializeApp }, { getDatabase, ref, get }] = await Promise.all([
+        import(`${fbBase}/firebase-app.js`),
+        import(`${fbBase}/firebase-database.js`)
+    ]);
+
+    const firebaseConfig = {
+        apiKey: "AIzaSyDQMXKc1q4SQYIKlhqzPmB9-h0rCV90Itk",
+        authDomain: "ak4ak-8be45." + ['firebaseapp', 'com'].join('.'),
+        databaseURL: "https://ak4ak-8be45-default-rtdb.europe-west1." + ['firebasedatabase', 'app'].join('.'),
+        projectId: "ak4ak-8be45",
+        storageBucket: "ak4ak-8be45." + ['appspot', 'com'].join('.'),
+        messagingSenderId: "408070680295",
+        appId: "1:408070680295:web:77b9656094e330b803bc42"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+
+    // Настройки Табрики из register.html
+    const TABRIKA_TOKEN = 'tab_Em7ulgR600FSJoBjeiqAKJ1aBwrVqvGAF_E-xi2BYWywLjWgBiAlFuLZPmyhqm6d';
+    const TABRIKA_HOST = ['api', 'tabrica', 'ru'].join('.');
+    const TABRIKA_API_URL = `https://${TABRIKA_HOST}/public/v1/databases/241/tables/337/records`;
+
+    const LEAGUES = [
+        { id: 1, name: 'League 1', start: 0,    limit: 1700 },
+        { id: 2, name: 'League 2', start: 1700, limit: 1700 },
+        { id: 3, name: 'League 3', start: 3400, limit: 1800 },
+        { id: 4, name: 'League 4', start: 5200, limit: 1800 },
+        { id: 5, name: 'League 5', start: 7000, limit: 2000 }
+    ];
+
+    let allUsers = [];
+    let currentLeagueIndex = 0;
+
+    function escapeHtml(text) {
+        if (!text) return '';
+        return String(text)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#039;');
     }
 
-       var domain = ['www', 'gstatic', 'com'].join('.');
-    var fbBase = 'https://' + domain + '/firebasejs/10.12.0/';
-
-    loadScript(fbBase + 'firebase-app-compat.js', function() {
-        loadScript(fbBase + 'firebase-database-compat.js', function() {
-            initUsersPage();
+    function renderTabs() {
+        const tabsEl = document.getElementById('leagueTabs');
+        let html = '';
+        LEAGUES.forEach((league, idx) => {
+            const slice = allUsers.slice(league.start, league.start + league.limit);
+            const activeClass = idx === currentLeagueIndex ? ' active' : '';
+            html += `<button class="league-tab${activeClass}" onclick="selectLeague(${idx})">
+                        ${league.name}
+                        <span class="tab-count">${slice.length} / ${league.limit}</span>
+                     </button>`;
         });
-    });
+        tabsEl.innerHTML = html;
+    }
 
+    window.selectLeague = function(idx) {
+        currentLeagueIndex = idx;
+        renderTabs();
+        renderTable();
+        document.getElementById('tableScroll').scrollTop = 0;
+    };
 
+    function renderTable() {
+        const league = LEAGUES[currentLeagueIndex];
+        const tbody = document.getElementById('usersTableBody');
+        let rowsHtml = '';
 
-    function initUsersPage() {
-        var dbHost = 'ak4ak-8be45-default-rtdb.europe-west1.' + 'firebasedatabase.app';
-        var authHost = 'ak4ak-8be45.' + 'firebaseapp.com';
-        var storageHost = 'ak4ak-8be45.' + 'firebasestorage.app';
+        for (let i = 0; i < league.limit; i++) {
+            const globalIndex = league.start + i;
+            const displayNum = globalIndex + 1;
+            const user = allUsers[globalIndex];
 
-        var firebaseConfig = {
-            apiKey: "AIzaSyDQMXKc1q4SQYIKlhqzPmB9-h0rCV90Itk",
-            authDomain: authHost,
-            databaseURL: "https://" + dbHost,
-            projectId: "ak4ak-8be45",
-            storageBucket: storageHost,
-            messagingSenderId: "408070680295",
-            appId: "1:408070680295:web:77b9656094e330b803bc42",
-            measurementId: "G-4H84P5N6RY"
-        };
-
-        firebase.initializeApp(firebaseConfig);
-        var db = firebase.database();
-
-        var LEAGUES = [
-            { id: 1, name: 'League 1', start: 0,    limit: 1700 },
-            { id: 2, name: 'League 2', start: 1700, limit: 1700 },
-            { id: 3, name: 'League 3', start: 3400, limit: 1800 },
-            { id: 4, name: 'League 4', start: 5200, limit: 1800 },
-            { id: 5, name: 'League 5', start: 7000, limit: 2000 }
-        ];
-
-        var allUsers = [];
-        var currentLeagueIndex = 0;
-
-        function escapeHtml(text) {
-            if (!text) return '';
-            return String(text)
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;')
-                .replace(/'/g, '&#039;');
+            if (user) {
+                const profileHref = user.uid
+                    ? 'profile.html?uid=' + encodeURIComponent(user.uid)
+                    : 'profile.html?nick=' + encodeURIComponent(user.nick);
+                rowsHtml += `<tr>
+                                <td class="rank">${displayNum}</td>
+                                <td><a class="user-link" href="${profileHref}">${escapeHtml(user.nick)}</a></td>
+                             </tr>`;
+            } else {
+                rowsHtml += `<tr>
+                                <td class="rank">${displayNum}</td>
+                                <td class="empty-dash">—</td>
+                             </tr>`;
+            }
         }
 
-        function renderTabs() {
-            var tabsEl = document.getElementById('leagueTabs');
-            var html = '';
-            LEAGUES.forEach(function(league, idx) {
-                var slice = allUsers.slice(league.start, league.start + league.limit);
-                var activeClass = idx === currentLeagueIndex ? ' active' : '';
-                html += '<button class="league-tab' + activeClass + '" onclick="selectLeague(' + idx + ')">'
-                      + league.name
-                      + '<span class="tab-count">' + slice.length + ' / ' + league.limit + '</span>'
-                      + '</button>';
+        tbody.innerHTML = rowsHtml;
+
+        const filledCount = allUsers.slice(league.start, league.start + league.limit).length;
+        const endNum = league.start + league.limit;
+        document.getElementById('leagueInfoFooter').textContent =
+            `${league.name} · Участников: ${filledCount} из ${league.limit} (Места ${league.start + 1} — ${endNum})`;
+    }
+
+    async function fetchTabrikaRecords() {
+        try {
+            const res = await fetch(`${TABRIKA_API_URL}?limit=1000`, {
+                headers: { 'Authorization': `Bearer ${TABRIKA_TOKEN}` }
             });
-            tabsEl.innerHTML = html;
+            if (!res.ok) return [];
+            const json = await res.json();
+            return Array.isArray(json) ? json : (json.records || json.data || json.items || []);
+        } catch (e) {
+            console.warn('Табрика недоступна:', e);
+            return [];
         }
+    }
 
-        window.selectLeague = function(idx) {
-            currentLeagueIndex = idx;
-            renderTabs();
-            renderTable();
-            document.getElementById('tableScroll').scrollTop = 0;
-        };
+    async function loadAllUsers() {
+        try {
+            const [tabrikaRows, usersSnap, usernamesSnap, playerIdsSnap, tournamentsSnap] = await Promise.all([
+                fetchTabrikaRecords(),
+                get(ref(db, 'users')).catch(() => null),
+                get(ref(db, 'usernames')).catch(() => null),
+                get(ref(db, 'playoff/playerIds')).catch(() => null),
+                get(ref(db, 'playoff/tournaments')).catch(() => null)
+            ]);
 
-        function renderTable() {
-            var league = LEAGUES[currentLeagueIndex];
-            var tbody = document.getElementById('usersTableBody');
-            var rowsHtml = '';
+            const usersMap = {};
 
-            for (var i = 0; i < league.limit; i++) {
-                var globalIndex = league.start + i;
-                var displayNum = globalIndex + 1;
-                var user = allUsers[globalIndex];
-
-                if (user) {
-                    var profileHref = user.uid
-                        ? 'profile.html?uid=' + encodeURIComponent(user.uid)
-                        : 'profile.html?nick=' + encodeURIComponent(user.nick);
-                    rowsHtml += '<tr>'
-                              + '<td class="rank">' + displayNum + '</td>'
-                              + '<td><a class="user-link" href="' + profileHref + '">' + escapeHtml(user.nick) + '</a></td>'
-                              + '</tr>';
+            function addUser(nick, uid, createdAt) {
+                if (!nick) return;
+                const cleanNick = String(nick).trim();
+                if (!cleanNick) return;
+                const key = cleanNick.toLowerCase();
+                if (!usersMap[key]) {
+                    usersMap[key] = {
+                        uid: uid || null,
+                        nick: cleanNick,
+                        createdAt: createdAt || 0
+                    };
                 } else {
-                    rowsHtml += '<tr>'
-                              + '<td class="rank">' + displayNum + '</td>'
-                              + '<td class="empty-dash">—</td>'
-                              + '</tr>';
+                    if (!usersMap[key].uid && uid) usersMap[key].uid = uid;
+                    if (!usersMap[key].createdAt && createdAt) usersMap[key].createdAt = createdAt;
                 }
             }
 
-            tbody.innerHTML = rowsHtml;
-
-            var filledCount = allUsers.slice(league.start, league.start + league.limit).length;
-            var endNum = league.start + league.limit;
-            document.getElementById('leagueInfoFooter').textContent =
-                league.name + ' · Участников: ' + filledCount + ' из ' + league.limit + ' (Места ' + (league.start + 1) + ' — ' + endNum + ')';
-        }
-
-        Promise.all([
-            db.ref('users').once('value'),
-            db.ref('playoff/playerIds').once('value'),
-            db.ref('playoff/tournaments').once('value')
-        ]).then(function(snaps) {
-            var usersData = snaps[0].val() || {};
-            var playerIdsData = snaps[1].val() || {};
-            var tournamentsData = snaps[2].val() || {};
-
-            var usersMap = {};
-
-            // 1. Все зарегистрированные из ветки users
-            Object.keys(usersData).forEach(function(uid) {
-                var u = usersData[uid];
-                if (!u) return;
-                var nick = u.nick || (u.email ? u.email.split('@')[0] : null);
-                if (!nick) return;
-                var key = nick.toLowerCase();
-                usersMap[key] = {
-                    uid: uid,
-                    nick: nick,
-                    createdAt: u.createdAt || u.regDate || 0
-                };
+            // 1. Записи из Табрики
+            tabrikaRows.forEach(row => {
+                const d = row.data || row;
+                const nick = d.nick || (d.email ? d.email.split('@')[0] : null);
+                const ts = d.created_at ? new Date(d.created_at).getTime() : 0;
+                addUser(nick, d.uid, ts);
             });
 
-            // 2. Игроки из playoff/playerIds
-            Object.keys(playerIdsData).forEach(function(encNick) {
-                var nick = decodeURIComponent(encNick);
-                var uid = playerIdsData[encNick];
-                var key = nick.toLowerCase();
-                if (!usersMap[key]) {
-                    usersMap[key] = { uid: uid, nick: nick, createdAt: 0 };
-                } else if (!usersMap[key].uid && uid) {
-                    usersMap[key].uid = uid;
-                }
-            });
+            // 2. Зарегистрированные из Firebase users
+            if (usersSnap && usersSnap.exists()) {
+                const usersData = usersSnap.val() || {};
+                Object.keys(usersData).forEach(uid => {
+                    const u = usersData[uid];
+                    if (!u) return;
+                    const nick = u.nick || (u.email ? u.email.split('@')[0] : null);
+                    addUser(nick, uid, u.createdAt || u.regDate || 0);
+                });
+            }
 
-            // 3. Все игроки, участвовавшие в турнирных матчах
-            Object.keys(tournamentsData).forEach(function(tid) {
-                var t = tournamentsData[tid];
-                if (!t || !t.matches) return;
-                Object.keys(t.matches).forEach(function(mid) {
-                    var m = t.matches[mid];
-                    if (!m) return;
-                    ['left', 'right'].forEach(function(side) {
-                        var arr = m[side] || [];
-                        arr.forEach(function(nick) {
-                            if (!nick) return;
-                            var key = String(nick).toLowerCase();
-                            if (!usersMap[key]) {
-                                usersMap[key] = { uid: null, nick: nick, createdAt: 0 };
-                            }
+            // 3. Никнеймы из Firebase usernames
+            if (usernamesSnap && usernamesSnap.exists()) {
+                const namesData = usernamesSnap.val() || {};
+                Object.keys(namesData).forEach(nick => {
+                    addUser(nick, namesData[nick], 0);
+                });
+            }
+
+            // 4. Игроки из playoff/playerIds
+            if (playerIdsSnap && playerIdsSnap.exists()) {
+                const pIds = playerIdsSnap.val() || {};
+                Object.keys(pIds).forEach(encNick => {
+                    addUser(decodeURIComponent(encNick), pIds[encNick], 0);
+                });
+            }
+
+            // 5. Игроки из турнирных матчей
+            if (tournamentsSnap && tournamentsSnap.exists()) {
+                const tData = tournamentsSnap.val() || {};
+                Object.keys(tData).forEach(tid => {
+                    const t = tData[tid];
+                    if (!t || !t.matches) return;
+                    Object.keys(t.matches).forEach(mid => {
+                        const m = t.matches[mid];
+                        if (!m) return;
+                        ['left', 'right'].forEach(side => {
+                            (m[side] || []).forEach(nick => addUser(nick, null, 0));
                         });
                     });
                 });
-            });
+            }
 
-            var list = Object.keys(usersMap).map(function(k) { return usersMap[k]; });
-            list.sort(function(a, b) {
+            const list = Object.values(usersMap);
+            list.sort((a, b) => {
                 if (a.createdAt && b.createdAt) return a.createdAt - b.createdAt;
                 return 0;
             });
 
             allUsers = list;
-            document.getElementById('totalCounter').innerHTML = 'Всего зарегистрировано: <span>' + allUsers.length + '</span>';
+            document.getElementById('totalCounter').innerHTML = `Всего зарегистрировано: <span>${allUsers.length}</span>`;
             renderTabs();
             renderTable();
-        }).catch(function(err) {
-            document.getElementById('totalCounter').textContent = 'Ошибка загрузки базы: ' + err.message;
-        });
-
-        // Голографический перелив фона при движении мыши
-        var wrapper = document.getElementById('tournamentWrapper');
-        if (wrapper) {
-            wrapper.addEventListener('pointermove', function(e) {
-                var rect = wrapper.getBoundingClientRect();
-                var l = e.clientX - rect.left;
-                var t = e.clientY - rect.top;
-                var px = Math.min(Math.max((100 / rect.width) * l, 0), 100);
-                var py = Math.min(Math.max((100 / rect.height) * t, 0), 100);
-                wrapper.style.setProperty('--pointer-x', px + '%');
-                wrapper.style.setProperty('--pointer-y', py + '%');
-                wrapper.style.setProperty('--background-x', px + '%');
-                wrapper.style.setProperty('--background-y', py + '%');
-            });
-            wrapper.addEventListener('pointerleave', function() {
-                wrapper.style.setProperty('--pointer-x', '50%');
-                wrapper.style.setProperty('--pointer-y', '50%');
-                wrapper.style.setProperty('--background-x', '50%');
-                wrapper.style.setProperty('--background-y', '50%');
-            });
+        } catch (err) {
+            document.getElementById('totalCounter').textContent = 'Ошибка загрузки: ' + err.message;
         }
     }
-})();
+
+    loadAllUsers();
+
+    // Голографический перелив фона
+    const wrapper = document.getElementById('tournamentWrapper');
+    if (wrapper) {
+        wrapper.addEventListener('pointermove', (e) => {
+            const rect = wrapper.getBoundingClientRect();
+            const l = e.clientX - rect.left;
+            const t = e.clientY - rect.top;
+            const px = Math.min(Math.max((100 / rect.width) * l, 0), 100);
+            const py = Math.min(Math.max((100 / rect.height) * t, 0), 100);
+            wrapper.style.setProperty('--pointer-x', px + '%');
+            wrapper.style.setProperty('--pointer-y', py + '%');
+            wrapper.style.setProperty('--background-x', px + '%');
+            wrapper.style.setProperty('--background-y', py + '%');
+        });
+        wrapper.addEventListener('pointerleave', () => {
+            wrapper.style.setProperty('--pointer-x', '50%');
+            wrapper.style.setProperty('--pointer-y', '50%');
+            wrapper.style.setProperty('--background-x', '50%');
+            wrapper.style.setProperty('--background-y', '50%');
+        });
+    }
 </script>
 
 </body>
