@@ -420,28 +420,25 @@ tbody tr:hover td {
             `${league.name} · Участников: ${filledCount} из ${league.limit} (Места ${league.start + 1} — ${endNum})`;
     }
 
-    async function fetchTabrikaRecords() {
+        const DB_URL = "https://ak4ak-8be45-default-rtdb.europe-west1." + ['firebasedatabase', 'app'].join('.');
+
+    async function fetchFirebaseNode(path) {
         try {
-            const res = await fetch(`${TABRIKA_API_URL}?limit=1000`, {
-                headers: { 'Authorization': `Bearer ${TABRIKA_TOKEN}` }
-            });
-            if (!res.ok) return [];
-            const json = await res.json();
-            return Array.isArray(json) ? json : (json.records || json.data || json.items || []);
+            const res = await fetch(`${DB_URL}/${path}.json`);
+            if (!res.ok) return null;
+            return await res.json();
         } catch (e) {
-            console.warn('Табрика недоступна:', e);
-            return [];
+            return null;
         }
     }
 
     async function loadAllUsers() {
         try {
-            const [tabrikaRows, usersSnap, usernamesSnap, playerIdsSnap, tournamentsSnap] = await Promise.all([
-                fetchTabrikaRecords(),
-                get(ref(db, 'users')).catch(() => null),
-                get(ref(db, 'usernames')).catch(() => null),
-                get(ref(db, 'playoff/playerIds')).catch(() => null),
-                get(ref(db, 'playoff/tournaments')).catch(() => null)
+            const [usersData, usernamesData, playerIdsData, tournamentsData] = await Promise.all([
+                fetchFirebaseNode('users'),
+                fetchFirebaseNode('usernames'),
+                fetchFirebaseNode('playoff/playerIds'),
+                fetchFirebaseNode('playoff/tournaments')
             ]);
 
             const usersMap = {};
@@ -463,17 +460,8 @@ tbody tr:hover td {
                 }
             }
 
-            // 1. Записи из Табрики
-            tabrikaRows.forEach(row => {
-                const d = row.data || row;
-                const nick = d.nick || (d.email ? d.email.split('@')[0] : null);
-                const ts = d.created_at ? new Date(d.created_at).getTime() : 0;
-                addUser(nick, d.uid, ts);
-            });
-
-            // 2. Зарегистрированные из Firebase users
-            if (usersSnap && usersSnap.exists()) {
-                const usersData = usersSnap.val() || {};
+            // 1. Все зарегистрированные из Firebase users
+            if (usersData && typeof usersData === 'object') {
                 Object.keys(usersData).forEach(uid => {
                     const u = usersData[uid];
                     if (!u) return;
@@ -482,27 +470,24 @@ tbody tr:hover td {
                 });
             }
 
-            // 3. Никнеймы из Firebase usernames
-            if (usernamesSnap && usernamesSnap.exists()) {
-                const namesData = usernamesSnap.val() || {};
-                Object.keys(namesData).forEach(nick => {
-                    addUser(nick, namesData[nick], 0);
+            // 2. Все ники из Firebase usernames
+            if (usernamesData && typeof usernamesData === 'object') {
+                Object.keys(usernamesData).forEach(nick => {
+                    addUser(nick, usernamesData[nick], 0);
                 });
             }
 
-            // 4. Игроки из playoff/playerIds
-            if (playerIdsSnap && playerIdsSnap.exists()) {
-                const pIds = playerIdsSnap.val() || {};
-                Object.keys(pIds).forEach(encNick => {
-                    addUser(decodeURIComponent(encNick), pIds[encNick], 0);
+            // 3. Игроки из playoff/playerIds
+            if (playerIdsData && typeof playerIdsData === 'object') {
+                Object.keys(playerIdsData).forEach(encNick => {
+                    addUser(decodeURIComponent(encNick), playerIdsData[encNick], 0);
                 });
             }
 
-            // 5. Игроки из турнирных матчей
-            if (tournamentsSnap && tournamentsSnap.exists()) {
-                const tData = tournamentsSnap.val() || {};
-                Object.keys(tData).forEach(tid => {
-                    const t = tData[tid];
+            // 4. Все участники турнирных матчей
+            if (tournamentsData && typeof tournamentsData === 'object') {
+                Object.keys(tournamentsData).forEach(tid => {
+                    const t = tournamentsData[tid];
                     if (!t || !t.matches) return;
                     Object.keys(t.matches).forEach(mid => {
                         const m = t.matches[mid];
@@ -528,6 +513,7 @@ tbody tr:hover td {
             document.getElementById('totalCounter').textContent = 'Ошибка загрузки: ' + err.message;
         }
     }
+
 
     loadAllUsers();
 
