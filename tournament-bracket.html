@@ -18,56 +18,36 @@ flex: 1; min-width: 200px; padding: 10px 14px; border: 1px solid rgba(255,255,25
 background: rgba(10,42,107,0.55); color: #fff; font-size: 14px; font-family: 'Inter', sans-serif; cursor: pointer;
 }
 .tournament-selector-row select option { background: #1a1a2e; color: #fff; }
-
 /* === НОВЫЕ СТИЛИ: КНОПКА КУБКА И ПЕРЕИМЕНОВАНИЯ === */
 .trophy-toggle-btn {
-    padding: 6px 12px; font-size: 11px; font-weight: 700; color: #fff;
-    background: linear-gradient(135deg, #8e44ad, #9b59b6); border: 1px solid rgba(255,255,255,0.4);
-    border-radius: 6px; cursor: pointer; font-family: 'Inter', sans-serif;
-    transition: transform 0.15s, box-shadow 0.2s; white-space: nowrap; display: none;
+padding: 6px 12px; font-size: 11px; font-weight: 700; color: #fff;
+background: linear-gradient(135deg, #8e44ad, #9b59b6); border: 1px solid rgba(255,255,255,0.4);
+border-radius: 6px; cursor: pointer; font-family: 'Inter', sans-serif;
+transition: transform 0.15s, box-shadow 0.2s; white-space: nowrap; display: none;
 }
 .trophy-toggle-btn.visible { display: inline-block; }
 .trophy-toggle-btn:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(142,68,173,0.5); }
-
 .rename-icon {
-    position: absolute; top: 35px; right: 20px;
-    cursor: pointer; font-size: 18px; display: none;
-    transition: transform 0.2s; z-index: 10;
+cursor: pointer; font-size: 18px; display: none;
+transition: transform 0.2s; z-index: 10;
+vertical-align: middle; margin-left: 10px;
 }
 .rename-icon:hover { transform: scale(1.2); }
-
 .trophy-container {
-    text-align: center;
-    margin: -24px auto 0; /* Убирает отступ от заголовка сверху и до сетки снизу */
-    padding: 0 20px;
-    display: none;
-    line-height: 0; /* Убирает невидимый зазор под картинкой */
+text-align: center; margin: -22px auto 2px; padding: 0 20px; display: none;
 }
-
 .trophy-container img {
-    height: 115px; /* Задает высоту в упор до карточки финала (можно подкрутить на 110–125px) */
-    max-height: none; /* Снимаем старое ограничение в 45px */
-    width: auto;
-    max-width: 100%;
-    object-fit: contain;
-    display: inline-block;
-    filter: drop-shadow(0 4px 12px rgba(0,0,0,0.5));
+max-height: 135px; width: auto; max-width: 100%; object-fit: contain;
+filter: drop-shadow(0 4px 12px rgba(0,0,0,0.5));
 }
-
-.trophy-container img {
-    max-height: 70px; width: auto; max-width: 100%; object-fit: contain;
-    filter: drop-shadow(0 4px 12px rgba(0,0,0,0.5));
-}
-
 .trophy-popup {
-    position: fixed; top: 50%; left: 50%; transform: translate(-50%,-50%);
-    background: #1a1a2e; border: 1px solid rgba(255,215,0,0.4); border-radius: 14px;
-    padding: 20px; z-index: 10000; display: none; box-shadow: 0 12px 40px rgba(0,0,0,0.8);
-    max-height: 90vh; overflow-y: auto; min-width: 320px;
+position: fixed; top: 50%; left: 50%; transform: translate(-50%,-50%);
+background: #1a1a2e; border: 1px solid rgba(255,215,0,0.4); border-radius: 14px;
+padding: 20px; z-index: 10000; display: none; box-shadow: 0 12px 40px rgba(0,0,0,0.8);
+max-height: 90vh; overflow-y: auto; min-width: 320px;
 }
 .trophy-popup.active { display: block; }
 /* ========================================== */
-
 .tournament-create-row {
 max-width: 850px; margin: 0 auto 16px; padding: 0 20px; display: none; align-items: center; gap: 10px; flex-wrap: wrap;
 }
@@ -203,7 +183,7 @@ hsla(207, 40%, 30%, 0.8) 90%
 .tournament-title {
 text-align: center; color: #fff; font-size: 28px; font-weight: 800;
 text-transform: uppercase; letter-spacing: 2px; margin-bottom: 24px;
-text-shadow: 0 2px 8px rgba(0,0,0,0.8);
+text-shadow: 0 2px 8px rgba(0,0,0,0.8); display: inline-block;
 }
 .no-tournament-msg {
 text-align: center; color: rgba(255,255,255,0.5); font-size: 18px; font-weight: 600;
@@ -518,8 +498,10 @@ text-decoration: underline;
 <button class="btn-delete-tournament" id="btnDeleteTournament" onclick="deleteCurrentTournament()">Удалить турнир</button>
 </div>
 <div class="tournament-wrapper" id="tournamentWrapper" style="display:none;">
+<div style="text-align: center;">
 <div class="tournament-title" id="tournamentTitle"></div>
 <span class="rename-icon" id="renameTournamentIcon" onclick="enableRenameTournament()">✏️</span>
+</div>
 <div class="trophy-container" id="trophyContainer">
 <img id="trophyImage" src="" alt="Кубок турнира">
 </div>
@@ -535,7 +517,6 @@ text-decoration: underline;
 <h3>Админ-панель <span class="admin-active-badge">АКТИВЕН</span></h3>
 <div class="admin-hint">Открой любой матч — появились поля добавления игроков и кнопки подтверждения победы. Чтобы отменить победителя — нажми на картинку под победившей командой.</div>
 </div>
-
 <div class="trophy-popup" id="trophyPopup">
 <button class="prize-popup-close" onclick="closeTrophyPopup()">&times;</button>
 <div class="prize-popup-title">Выберите кубок для турнира</div>
@@ -554,7 +535,6 @@ text-decoration: underline;
 <button class="btn-delete-tournament visible" style="padding: 8px 20px; font-size: 13px;" onclick="removeTrophy()">🗑 Удалить текущий кубок</button>
 </div>
 </div>
-
 <div class="prize-popup" id="prizePopup">
 <button class="prize-popup-close" onclick="closePrizePopup()">&times;</button>
 <div id="prizePopupContent">
@@ -852,74 +832,62 @@ document.getElementById('noTournamentMsg').style.display = 'none';
 document.getElementById('tournamentWrapper').style.display = '';
 });
 }
-
-// === ФУНКЦИИ ПЕРЕИМЕНОВАНИЯ ===
 window.enableRenameTournament = function() {
-    if (!isAdmin) return;
-    var titleEl = document.getElementById('tournamentTitle');
-    var currentName = titleEl.textContent;
-    var oldHtml = titleEl.innerHTML;
-    titleEl.innerHTML = '<input type="text" id="renameInput" value="' + escapeHtml(currentName) + '" style="font-size:28px; font-weight:800; text-transform:uppercase; letter-spacing:2px; background:rgba(0,0,0,0.6); color:#fff; border:2px solid #ffd700; border-radius:8px; padding:4px 12px; width:320px; text-align:center; font-family:\'Inter\', sans-serif;"> <button onclick="saveTournamentName()" style="margin-left:8px; padding:6px 16px; background:#27ae60; color:#fff; border:none; border-radius:8px; cursor:pointer; font-weight:700; font-size:16px;">💾</button>';
-    document.getElementById('renameInput').focus();
+if (!isAdmin) return;
+var titleEl = document.getElementById('tournamentTitle');
+var currentName = titleEl.textContent;
+titleEl.innerHTML = '<input type="text" id="renameInput" value="' + escapeHtml(currentName) + '" style="font-size:28px; font-weight:800; text-transform:uppercase; letter-spacing:2px; background:rgba(0,0,0,0.6); color:#fff; border:2px solid #ffd700; border-radius:8px; padding:4px 12px; width:320px; text-align:center; font-family:\'Inter\', sans-serif;"> <button onclick="saveTournamentName()" style="margin-left:8px; padding:6px 16px; background:#27ae60; color:#fff; border:none; border-radius:8px; cursor:pointer; font-weight:700; font-size:16px;">💾</button>';
+document.getElementById('renameInput').focus();
 };
-
 window.saveTournamentName = function() {
-    var input = document.getElementById('renameInput');
-    if (!input) return;
-    var newName = input.value.trim();
-    if (!newName) return;
-    db.ref('playoff/tournaments/' + currentTournamentId + '/name').set(newName).then(function() {
-        tournaments[currentTournamentId].name = newName;
-        document.getElementById('tournamentTitle').textContent = newName;
-        populateTournamentSelect(currentTournamentId);
-    });
+var input = document.getElementById('renameInput');
+if (!input) return;
+var newName = input.value.trim();
+if (!newName) return;
+db.ref('playoff/tournaments/' + currentTournamentId + '/name').set(newName).then(function() {
+tournaments[currentTournamentId].name = newName;
+document.getElementById('tournamentTitle').textContent = newName;
+populateTournamentSelect(currentTournamentId);
+});
 };
-
-// === ФУНКЦИИ КУБКА ===
 window.showTrophyPopup = function() {
-    if (!isAdmin) return;
-    document.getElementById('trophyPopup').classList.add('active');
+if (!isAdmin) return;
+document.getElementById('trophyPopup').classList.add('active');
 };
-
 window.closeTrophyPopup = function() {
-    document.getElementById('trophyPopup').classList.remove('active');
+document.getElementById('trophyPopup').classList.remove('active');
 };
-
 window.selectTrophy = function(url) {
-    if (!isAdmin) return;
-    db.ref('playoff/tournaments/' + currentTournamentId + '/trophyUrl').set(url).then(function() {
-        if (!tournaments[currentTournamentId]) tournaments[currentTournamentId] = {};
-        tournaments[currentTournamentId].trophyUrl = url;
-        renderTrophy();
-        closeTrophyPopup();
-    });
+if (!isAdmin) return;
+db.ref('playoff/tournaments/' + currentTournamentId + '/trophyUrl').set(url).then(function() {
+if (!tournaments[currentTournamentId]) tournaments[currentTournamentId] = {};
+tournaments[currentTournamentId].trophyUrl = url;
+renderTrophy();
+closeTrophyPopup();
+});
 };
-
 window.removeTrophy = function() {
-    if (!isAdmin) return;
-    db.ref('playoff/tournaments/' + currentTournamentId + '/trophyUrl').remove().then(function() {
-        if (tournaments[currentTournamentId]) {
-            delete tournaments[currentTournamentId].trophyUrl;
-        }
-        renderTrophy();
-        closeTrophyPopup();
-    });
-};
-
-function renderTrophy() {
-    var container = document.getElementById('trophyContainer');
-    var img = document.getElementById('trophyImage');
-    var currentT = tournaments[currentTournamentId] || {};
-    var trophyUrl = currentT.trophyUrl;
-
-    if (trophyUrl) {
-        container.style.display = 'block';
-        img.src = trophyUrl;
-    } else {
-        container.style.display = 'none';
-    }
+if (!isAdmin) return;
+db.ref('playoff/tournaments/' + currentTournamentId + '/trophyUrl').remove().then(function() {
+if (tournaments[currentTournamentId]) {
+delete tournaments[currentTournamentId].trophyUrl;
 }
-
+renderTrophy();
+closeTrophyPopup();
+});
+};
+function renderTrophy() {
+var container = document.getElementById('trophyContainer');
+var img = document.getElementById('trophyImage');
+var currentT = tournaments[currentTournamentId] || {};
+var trophyUrl = currentT.trophyUrl;
+if (trophyUrl) {
+container.style.display = 'block';
+img.src = trophyUrl;
+} else {
+container.style.display = 'none';
+}
+}
 window.switchTournament = function() {
 var sel = document.getElementById('tournamentSelect');
 var id = sel.value;
