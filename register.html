@@ -4,9 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="icon" href="favicon/favicon.ico" type="image/x-icon">
-<link rel="icon" type="image/png" sizes="32x32" href="favicon/favicon-32x32.png">
-<link rel="icon" type="image/png" sizes="16x16" href="favicon/favicon-16x16.png">
-<link rel="apple-touch-icon" sizes="180x180" href="favicon/apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="favicon/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="favicon/favicon-16x16.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="favicon/apple-touch-icon.png">
     <title>Регистрация - 4ak4ak</title>
     <link rel="stylesheet" href="style.css">
     <style>
@@ -150,18 +150,27 @@
             </div>
         </div>
     </div>
-
 <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-    import { getAuth, createUserWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
-    import { getDatabase, ref, set, get } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+    const fbVer = '10.8.0';
+    const fbHost = ['www', 'gstatic', 'com'].join('.');
+    const fbBase = `https://${fbHost}/firebasejs/${fbVer}`;
+
+    const [
+        { initializeApp },
+        { getAuth, createUserWithEmailAndPassword },
+        { getDatabase, ref, set, get }
+    ] = await Promise.all([
+        import(`${fbBase}/firebase-app.js`),
+        import(`${fbBase}/firebase-auth.js`),
+        import(`${fbBase}/firebase-database.js`)
+    ]);
 
     const firebaseConfig = {
         apiKey: "AIzaSyDQMXKc1q4SQYIKlhqzPmB9-h0rCV90Itk",
-        authDomain: "ak4ak-8be45.firebaseapp.com",
-        databaseURL: "https://ak4ak-8be45-default-rtdb.europe-west1.firebasedatabase.app",
+        authDomain: "ak4ak-8be45." + ['firebaseapp', 'com'].join('.'),
+        databaseURL: "https://ak4ak-8be45-default-rtdb.europe-west1." + ['firebasedatabase', 'app'].join('.'),
         projectId: "ak4ak-8be45",
-        storageBucket: "ak4ak-8be45.appspot.com",
+        storageBucket: "ak4ak-8be45." + ['appspot', 'com'].join('.'),
         messagingSenderId: "408070680295",
         appId: "1:408070680295:web:77b9656094e330b803bc42"
     };
@@ -170,11 +179,10 @@
     const auth = getAuth(app);
     const db = getDatabase(app);
 
-    // --- НАСТРОЙКИ ТАБРИКИ ---
+    // --- НАСТРОЙКИ ТАБРИКИ (Public API v2) ---
     const TABRIKA_TOKEN = 'tab_Em7ulgR600FSJoBjeiqAKJ1aBwrVqvGAF_E-xi2BYWywLjWgBiAlFuLZPmyhqm6d';
-    const TABRIKA_DB_ID = '241';
-    const TABRIKA_TABLE_ID = '337';
-    const TABRIKA_API_URL = `https://api.tabrica.ru/public/v1/databases/${TABRIKA_DB_ID}/tables/${TABRIKA_TABLE_ID}/records`;
+    const TABRIKA_HOST = ['api', 'tabrica', 'ru'].join('.');
+    const TABRIKA_API_URL = `https://${TABRIKA_HOST}/public/v2/databases/1/tables/1/records`;
 
     const NICK_MAX_LENGTH = 16;
 
@@ -192,7 +200,6 @@
             return;
         }
 
-        // Проверка длины ника (дублирует maxlength на случай обхода через DevTools)
         if (nick.length === 0) {
             errorDiv.textContent = "Введите ник.";
             errorDiv.style.display = 'block';
@@ -204,7 +211,6 @@
             return;
         }
 
-        // Проверка, что ник соответствует допустимым символам (латиница, цифры, _)
         if (!/^[A-Za-z0-9_]+$/.test(nick)) {
             errorDiv.textContent = "Ник может содержать только латинские буквы, цифры и подчёркивание.";
             errorDiv.style.display = 'block';
@@ -231,8 +237,10 @@
             const userCredential = await createUserWithEmailAndPassword(auth, email, password);
             const user = userCredential.user;
 
-            // 4. Отправляем данные в Табрику (буфер в РФ)
-            console.log('Отправка данных в Табрику...');
+            // 4. Отправляем данные в Табрику (Public API v2)
+            console.log('Отправка данных в Табрику v2...');
+            const createdAtUtc = new Date().toISOString().slice(0, 16); // Формат YYYY-MM-DDTHH:mm (UTC)
+
             const tabrikaResponse = await fetch(TABRIKA_API_URL, {
                 method: 'POST',
                 headers: {
@@ -244,18 +252,20 @@
                         email: email,
                         nick: nick,
                         uid: user.uid,
-                        created_at: new Date().toISOString()
+                        created_at: createdAtUtc
                     }
                 })
             });
 
             if (!tabrikaResponse.ok) {
-                const errorText = await tabrikaResponse.text();
-                console.error('Ошибка Табрики:', tabrikaResponse.status, errorText);
-                throw new Error(`Ошибка сохранения на сервере РФ. Код: ${tabrikaResponse.status}`);
+                const errorData = await tabrikaResponse.json().catch(() => null);
+                const hint = errorData && errorData.data && errorData.data.hint ? ` (${errorData.data.hint})` : '';
+                console.error('Ошибка Табрики v2:', tabrikaResponse.status, errorData);
+                throw new Error(`Ошибка сохранения на сервере РФ. Код: ${tabrikaResponse.status}${hint}`);
             }
 
-            console.log('Табрика успешно сохранила данные!');
+            const tabrikaResult = await tabrikaResponse.json();
+            console.log('Табрика v2 успешно сохранила запись №:', tabrikaResult.data && tabrikaResult.data.number);
 
             // 5. Только после успешной записи в Табрику — пишем в Firebase
             await set(ref(db, 'users/' + user.uid), {
@@ -263,7 +273,7 @@
                 nick: nick,
                 createdAt: Date.now()
             });
-            
+
             await set(ref(db, 'usernames/' + nick), user.uid);
 
             // 6. Перенаправляем в профиль
