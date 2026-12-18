@@ -432,35 +432,34 @@ tbody tr:hover td {
         }
     }
 
-    async function loadAllUsers() {
+       async function loadAllUsers() {
         try {
-            const [usersData, usernamesData, playerIdsData, tournamentsData] = await Promise.all([
+            const [usersData, usernamesData] = await Promise.all([
                 fetchFirebaseNode('users'),
-                fetchFirebaseNode('usernames'),
-                fetchFirebaseNode('playoff/playerIds'),
-                fetchFirebaseNode('playoff/tournaments')
+                fetchFirebaseNode('usernames')
             ]);
 
             const usersMap = {};
 
             function addUser(nick, uid, createdAt) {
-                if (!nick) return;
+                if (!nick || !uid) return; // Пропускаем записи без реального UID аккаунта
                 const cleanNick = String(nick).trim();
                 if (!cleanNick) return;
                 const key = cleanNick.toLowerCase();
                 if (!usersMap[key]) {
                     usersMap[key] = {
-                        uid: uid || null,
+                        uid: uid,
                         nick: cleanNick,
                         createdAt: createdAt || 0
                     };
                 } else {
-                    if (!usersMap[key].uid && uid) usersMap[key].uid = uid;
-                    if (!usersMap[key].createdAt && createdAt) usersMap[key].createdAt = createdAt;
+                    if (!usersMap[key].createdAt && createdAt) {
+                        usersMap[key].createdAt = createdAt;
+                    }
                 }
             }
 
-            // 1. Все зарегистрированные из Firebase users
+            // 1. Все зарегистрированные аккаунты из Firebase users
             if (usersData && typeof usersData === 'object') {
                 Object.keys(usersData).forEach(uid => {
                     const u = usersData[uid];
@@ -470,32 +469,11 @@ tbody tr:hover td {
                 });
             }
 
-            // 2. Все ники из Firebase usernames
+            // 2. Все зарегистрированные ники из Firebase usernames
             if (usernamesData && typeof usernamesData === 'object') {
                 Object.keys(usernamesData).forEach(nick => {
-                    addUser(nick, usernamesData[nick], 0);
-                });
-            }
-
-            // 3. Игроки из playoff/playerIds
-            if (playerIdsData && typeof playerIdsData === 'object') {
-                Object.keys(playerIdsData).forEach(encNick => {
-                    addUser(decodeURIComponent(encNick), playerIdsData[encNick], 0);
-                });
-            }
-
-            // 4. Все участники турнирных матчей
-            if (tournamentsData && typeof tournamentsData === 'object') {
-                Object.keys(tournamentsData).forEach(tid => {
-                    const t = tournamentsData[tid];
-                    if (!t || !t.matches) return;
-                    Object.keys(t.matches).forEach(mid => {
-                        const m = t.matches[mid];
-                        if (!m) return;
-                        ['left', 'right'].forEach(side => {
-                            (m[side] || []).forEach(nick => addUser(nick, null, 0));
-                        });
-                    });
+                    const uid = usernamesData[nick];
+                    addUser(nick, uid, 0);
                 });
             }
 
@@ -513,6 +491,7 @@ tbody tr:hover td {
             document.getElementById('totalCounter').textContent = 'Ошибка загрузки: ' + err.message;
         }
     }
+
 
 
     loadAllUsers();
