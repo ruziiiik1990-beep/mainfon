@@ -316,12 +316,12 @@ body::-webkit-scrollbar { display: none; }
 <div class="r16-block" id="r16EastBlock" style="display:none;">
 <div class="r16-col-header">1/16 · ВОСТОК</div>
 <div class="r16-grid" id="r16EastGrid"></div>
-<div class="inner-arrow to-right"></div>
+<div class="outer-arrow right"></div>
 </div>
 <div class="r32-block" id="r32EastBlock" style="display:none;">
 <div class="r32-col-header">1/32 · ВОСТОК</div>
 <div class="r32-grid" id="r32EastGrid"></div>
-<div class="outer-arrow right"></div>
+<div class="inner-arrow to-left"></div>
 </div>
 </div>
 </div>
@@ -1286,8 +1286,7 @@ renderPrizeAssigned(currentMatchId);
 function renderPrizeToggleBtn() {
 var container = document.getElementById('prizeToggleContainer');
 if (!container) return;
-// ИЗМЕНЕНО: показываем кнопку призов в ЛЮБОМ матче для админа (не только в финале)
-if (!isAdmin) { container.innerHTML = ''; return; }
+if (!isAdmin || currentMatchId !== 'final') { container.innerHTML = ''; return; }
 var label = prizesEnabled ? 'Убрать призы' : 'Добавить призы';
 var cls = prizesEnabled ? 'prize-toggle-btn active' : 'prize-toggle-btn';
 container.innerHTML = '<button class="' + cls + '" onclick="event.stopPropagation();togglePrizes()">' + label + '</button>';
@@ -1429,18 +1428,17 @@ window.showPrizePopup = function() {
 var c = document.getElementById('prizePopupContent');
 var html = '<div class="prize-popup-title">Возможные призы победителю</div><div class="prize-popup-skins">';
 PRIZE_SKINS_WINNER.forEach(function(s) { html += '<div class="prize-skin-card"><img src="'+s.url+'" alt="'+s.name+'"><div class="prize-skin-name">'+s.name+'</div></div>'; });
-html += '</div><div class="prize-popup-divider"></div><div class="prize-popup-title">Возможные призы проигравшему</div><div class="prize-popup-skins">';
+html += '</div><div class="prize-popup-divider"></div><div class="prize-popup-title">Возможные призы финалисту</div><div class="prize-popup-skins">';
 PRIZE_SKINS_FINALIST.forEach(function(s) { html += '<div class="prize-skin-card"><img src="'+s.url+'" alt="'+s.name+'"><div class="prize-skin-name">'+s.name+'</div></div>'; });
 html += '</div>';
 c.innerHTML = html;
 document.getElementById('prizePopup').classList.add('active');
 };
 window.closePrizePopup = function() { document.getElementById('prizePopup').classList.remove('active'); };
-// ИЗМЕНЕНО: показываем призы для ЛЮБОГО матча (не только финала)
 function renderPrizeAssigned(mid) {
 var container = document.getElementById('prizeAssignedContainer');
 if (!container) return;
-if (!prizesEnabled) { container.innerHTML = ''; return; }
+if (mid !== 'final' || !prizesEnabled) { container.innerHTML = ''; return; }
 var m = allMatches[mid] || {};
 if (!m.winner || !m.prizes) { container.innerHTML = ''; return; }
 var winSide = m.winner;
@@ -1461,7 +1459,7 @@ if (p) html += '<div class="prize-assigned-item"><img src="'+p.url+'" class="pri
 html += '</div>';
 }
 if (hasFin) {
-html += '<div class="prize-winner-label" style="margin-top:12px;">Призы проигравшим:</div><div class="prize-assigned-list">';
+html += '<div class="prize-winner-label" style="margin-top:12px;">Призы финалистам:</div><div class="prize-assigned-list">';
 finalists.forEach(function(nick) {
 var p = prizes['fin_' + nick];
 if (p) html += '<div class="prize-assigned-item"><img src="'+p.url+'" class="prize-winner-img" alt=""><span class="prize-assigned-nick">'+escapeHtml(nick)+'</span><span class="prize-assigned-skin">'+escapeHtml(p.name)+'</span><span class="prize-assigned-role finalist">Финалист</span></div>';
@@ -1530,6 +1528,7 @@ document.getElementById('teamModalOverlay').classList.add('active');
 });
 }
 function buildParticipantList(mid, side, arr) {
+var isFinal = (mid === 'final');
 var html = '';
 var m = allMatches[mid] || {};
 var isStarted = m.started === true;
@@ -1549,10 +1548,7 @@ var btnText = hasUploaded ? "👁" : "+";
 var btnTitle = hasUploaded ? "Посмотреть скриншоты античета" : "Загрузить файл match_log.dat";
 anticheatBtn = '<button class="anticheat-plus-btn" style="padding: 2px 8px; font-size: 12px; font-weight: bold; border-radius: 4px; cursor: pointer; margin-right: 5px; transition: all 0.2s; ' + btnStyle + '" title="' + btnTitle + '" onclick="event.stopPropagation(); handleAnticheatClick(\''+mid+'\',\''+encodeURIComponent(nick)+'\')">' + btnText + '</button>';
 }
-// ИЗМЕНЕНО: кнопка призов показывается в ЛЮБОМ матче (не только финал)
-if (nick && prizesEnabled) {
-prizeBtn = '<button class="prize-btn" onclick="event.stopPropagation();showPrizePopup()" title="Призы">🎁</button>';
-}
+if (isFinal && nick && prizesEnabled) prizeBtn = '<button class="prize-btn" onclick="event.stopPropagation();showPrizePopup()" title="Призы">🎁</button>';
 var clickableAttr = '';
 var clickableClass = '';
 if (isAdmin && !nick) {
@@ -1667,30 +1663,28 @@ finDist[p] = { finalSide: slot.finalSide };
 });
 updates[tPath('distribution/'+mid)] = finDist;
 }
-// ИЗМЕНЕНО: раздаём призы в ЛЮБОМ матче (не только в финале)
-if (prizesEnabled) {
+if (mid === 'final' && prizesEnabled) {
 var loseSide = side === 'left' ? 'right' : 'left';
 var winners = m[side] || [];
-var losers = m[loseSide] || [];
+var finalists = m[loseSide] || [];
 var prizes = {};
 winners.forEach(function(nick) {
 var skin = PRIZE_SKINS_WINNER[Math.floor(Math.random() * PRIZE_SKINS_WINNER.length)];
 prizes['win_' + nick] = { url: skin.url, name: skin.name };
 });
-losers.forEach(function(nick) {
+finalists.forEach(function(nick) {
 var skin = PRIZE_SKINS_FINALIST[Math.floor(Math.random() * PRIZE_SKINS_FINALIST.length)];
 prizes['fin_' + nick] = { url: skin.url, name: skin.name };
 });
-updates[tPath('matches/' + mid + '/prizes')] = prizes;
+updates[tPath('matches/final/prizes')] = prizes;
 }
-// Финальный результат сохраняем только для финала
+db.ref().update(updates).then(function() {
 if (mid === 'final') {
 var loseSide2 = side === 'left' ? 'right' : 'left';
 var winners2 = (allMatches['final']||{})[side] || [];
 var runnersUp2 = (allMatches['final']||{})[loseSide2] || [];
-updates[tPath('finalResult')] = { winners: winners2, runnersUp: runnersUp2, time: Date.now() };
+db.ref(tPath('finalResult')).set({ winners: winners2, runnersUp: runnersUp2, time: Date.now() });
 }
-db.ref().update(updates).then(function() {
 loadAllMatches(function() {
 openModal(document.querySelector('[data-match-id="'+mid+'"]')); renderBracket(); renderR16Grids(); renderR32Grids(); updateJoinSection();
 });
@@ -1703,9 +1697,9 @@ if (!confirm('Отменить победителя этого матча? Иг�
 var updates = {};
 updates[tPath('matches/'+mid+'/winner')] = null;
 updates[tPath('matches/'+mid+'/uploadedLogs')] = null;
-updates[tPath('matches/'+mid+'/prizes')] = null;
 if (mid === 'final') {
 db.ref(tPath('finalResult')).remove();
+updates[tPath('matches/final/prizes')] = null;
 }
 if (mid.startsWith('r32_')) {
 db.ref(tPath('distribution/'+mid)).once('value').then(function(snap) {
@@ -1871,10 +1865,9 @@ btnConnect.classList.remove('visible');
 }
 }
 });
-// ИЗМЕНЕНО: обновляем призы для ЛЮБОГО текущего матча (не только финала)
 db.ref(tPath('prizesEnabled')).on('value', function(snap) {
 prizesEnabled = snap.val() === true;
-if (currentMatchId) {
+if (currentMatchId === 'final') {
 var m = allMatches[currentMatchId] || {};
 var left = m.left || [], right = m.right || [];
 document.getElementById('leftParticipantList').innerHTML = buildParticipantList(currentMatchId,'left',left);
