@@ -1249,7 +1249,7 @@ function buildBracketHtml() {
 var currentT = tournaments[currentTournamentId] || {};
 var is18 = currentT.format === '1/8';
 var is116 = currentT.format === '1/16';
-var is132 = currentT.format === '1/32' || currentT.format === '1/64';
+var is132 = currentT.format === '1/32' || currentT.format === '1/64' || currentT.format === '1/128';
 var html = '';
 if (is18 || is116 || is132) {
 html += '<div class="bracket-col">'
@@ -1304,7 +1304,7 @@ document.getElementById('bracketRow').innerHTML = html;
 }
 function buildR16Html() {
 var currentT = tournaments[currentTournamentId] || {};
-var is116 = currentT.format === '1/16' || currentT.format === '1/32' || currentT.format === '1/64';
+var is116 = currentT.format === '1/16' || currentT.format === '1/32' || currentT.format === '1/64' || currentT.format === '1/128';
 var westGrid = document.getElementById('r16WestGrid');
 var eastGrid = document.getElementById('r16EastGrid');
 if (!is116) {
@@ -1327,7 +1327,7 @@ if (eastGrid) eastGrid.innerHTML = eastHtml;
 }
 function buildR32Html() {
 var currentT = tournaments[currentTournamentId] || {};
-var is132 = currentT.format === '1/32' || currentT.format === '1/64';
+var is132 = currentT.format === '1/32' || currentT.format === '1/64' || currentT.format === '1/128';
 var westGrid = document.getElementById('r32WestGrid');
 var eastGrid = document.getElementById('r32EastGrid');
 if (!is132) {
@@ -1350,7 +1350,7 @@ if (eastGrid) eastGrid.innerHTML = eastHtml;
 }
 function renderR16Grids() {
 var currentT = tournaments[currentTournamentId] || {};
-var is116 = currentT.format === '1/16' || currentT.format === '1/32' || currentT.format === '1/64';
+var is116 = currentT.format === '1/16' || currentT.format === '1/32' || currentT.format === '1/64' || currentT.format === '1/128';
 if (!is116) return;
 r16AllMatchIds.forEach(function(mid) {
 var el = document.querySelector('[data-match-id="' + mid + '"]');
@@ -1377,7 +1377,7 @@ if (myNick && (left.indexOf(myNick)!==-1 || right.indexOf(myNick)!==-1)) el.clas
 }
 function renderR32Grids() {
 var currentT = tournaments[currentTournamentId] || {};
-var is132 = currentT.format === '1/32' || currentT.format === '1/64';
+var is132 = currentT.format === '1/32' || currentT.format === '1/64' || currentT.format === '1/128';
 if (!is132) return;
 r32AllMatchIds.forEach(function(mid) {
 var el = document.querySelector('[data-match-id="' + mid + '"]');
@@ -1404,7 +1404,7 @@ if (myNick && (left.indexOf(myNick)!==-1 || right.indexOf(myNick)!==-1)) el.clas
 }
 function buildR64Html() {
 var currentT = tournaments[currentTournamentId] || {};
-var is164 = currentT.format === '1/64';
+var is164 = currentT.format === '1/64' || currentT.format === '1/128';
 var westGrid = document.getElementById('r64WestGrid');
 var eastGrid = document.getElementById('r64EastGrid');
 if (!is164) {
@@ -1427,7 +1427,7 @@ if (eastGrid) eastGrid.innerHTML = eastHtml;
 }
 function renderR64Grids() {
 var currentT = tournaments[currentTournamentId] || {};
-var is164 = currentT.format === '1/64';
+var is164 = currentT.format === '1/64' || currentT.format === '1/128';
 if (!is164) return;
 r64AllMatchIds.forEach(function(mid) {
 var el = document.querySelector('[data-match-id="' + mid + '"]');
@@ -1700,7 +1700,7 @@ function renderBracket() {
 var currentT = tournaments[currentTournamentId] || {};
 var is18 = currentT.format === '1/8';
 var is116 = currentT.format === '1/16';
-var is132 = currentT.format === '1/32' || currentT.format === '1/64';
+var is132 = currentT.format === '1/32' || currentT.format === '1/64' || currentT.format === '1/128';
 var centralMatchOrder = [];
 if (is18 || is116 || is132) centralMatchOrder = centralMatchOrder.concat(efMatchIds);
 centralMatchOrder = centralMatchOrder.concat(qfMatchIds);
