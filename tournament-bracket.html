@@ -319,10 +319,7 @@ body::-webkit-scrollbar { display: none; }
 </div>
 </div>
 <div class="slide" id="slide1">
-<div class="slide-content" style="flex-direction: column; align-items: center;">
-<div class="trophy-container" id="trophyContainerCentral" style="margin-bottom: 10px;">
-<img id="trophyImageCentral" src="" alt="Кубок турнира">
-</div>
+<div class="slide-content">
 <div class="bracket-row" id="bracketRow"></div>
 </div>
 </div>
@@ -1171,6 +1168,9 @@ html += '<div class="bracket-col semifinal-col">'
 +   '<div class="match" data-match-id="sf_w"><div class="match-row"><div class="match-team"><span class="team-seed">½</span> <span class="sf-team-name">Ожидание...</span></div><div class="match-score"></div></div><div class="match-divider"></div><div class="match-row"><div class="match-team"><span class="team-seed">½</span> <span class="sf-team-name">Ожидание...</span></div><div class="match-score"></div></div></div>'
 + '</div>';
 html += '<div class="bracket-col final-col">'
++   '<div class="trophy-container" id="trophyContainerCentral" style="margin-bottom: 10px;">'
++     '<img id="trophyImageCentral" src="" alt="Кубок турнира">'
++   '</div>'
 +   '<div class="final-box">'
 +     '<div class="final-title">Финал</div>'
 +     '<div class="match final-match" data-match-id="final"><div class="match-row"><div class="match-team"><span class="team-seed">F</span> <span class="sf-team-name">Ожидание...</span></div><div class="match-score"></div></div><div class="match-divider"></div><div class="match-row"><div class="match-team"><span class="team-seed">F</span> <span class="sf-team-name">Ожидание...</span></div><div class="match-score"></div></div></div>'
