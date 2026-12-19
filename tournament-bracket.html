@@ -40,8 +40,8 @@ body::-webkit-scrollbar { display: none; }
 .user-search-badge { font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 4px; background: rgba(255,107,107,0.2); color: #ff6b6b; text-transform: uppercase; letter-spacing: 0.5px; }
 .user-search-empty { text-align: center; padding: 20px; color: rgba(255,255,255,0.4); font-size: 13px; font-style: italic; }
 .slider-container { position: relative; width: 100%; max-width: 1600px; margin: 0 auto; overflow: hidden; }
-.slider-track { display: flex; transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1); width: 300%; }
-.slide { width: 33.3333%; flex-shrink: 0; display: flex; justify-content: center; align-items: flex-start; padding: 20px 60px; box-sizing: border-box; min-height: 400px; position: relative; }
+.slider-track { display: flex; transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1); width: 500%; }
+.slide { width: 20%; flex-shrink: 0; display: flex; justify-content: center; align-items: flex-start; padding: 20px 60px; box-sizing: border-box; min-height: 400px; position: relative; }
 .slide-content { width: 100%; display: flex; justify-content: center; }
 .slider-arrow { position: absolute; top: 50%; transform: translateY(-50%); width: 50px; height: 50px; border-radius: 50%; background: rgba(255,215,0,0.2); border: 2px solid rgba(255,215,0,0.5); color: #ffd700; font-size: 24px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.2s; z-index: 100; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
 .slider-arrow:hover:not(.disabled) { background: rgba(255,215,0,0.35); border-color: rgba(255,215,0,0.8); transform: translateY(-50%) scale(1.1); box-shadow: 0 0 20px rgba(255,215,0,0.4); }
@@ -49,20 +49,15 @@ body::-webkit-scrollbar { display: none; }
 .slider-arrow.right { right: 10px; }
 .slider-arrow.disabled { background: rgba(100,100,100,0.2); border-color: rgba(100,100,100,0.3); color: rgba(150,150,150,0.5); cursor: not-allowed; opacity: 0.5; }
 .slider-arrow.disabled:hover { transform: translateY(-50%); box-shadow: none; background: rgba(100,100,100,0.2); }
-.side-bracket {
-  display: flex;
-  justify-content: space-between;   /* прижимает блоки к краям слайда */
-  gap: 40px;                        /* минимальное расстояние между 1/32 и 1/16 */
-  align-items: flex-start;
-  position: relative;
-  width: 100%;
-  box-sizing: border-box;
-}
+.side-bracket { display: flex; justify-content: space-between; gap: 40px; align-items: flex-start; position: relative; width: 100%; box-sizing: border-box; }
 .r16-block, .r32-block { position: relative; flex-shrink: 0; }
 .r16-col-header, .r32-col-header { text-align: center; font-size: 13px; font-weight: 700; color: #ffd700; text-transform: uppercase; letter-spacing: 1px; padding: 8px; background: rgba(255,215,0,0.1); border: 1px solid rgba(255,215,0,0.3); border-radius: 6px; margin-bottom: 12px; }
 .r16-grid { display: grid; grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(4, auto); gap: 10px; }
 .r32-grid { display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(4, auto); gap: 8px; }
-.r16-grid .match, .r32-grid .match { margin: 0; width: 100%; min-width: 0; }
+.r64-block { position: relative; flex-shrink: 0; }
+.r64-col-header { text-align: center; font-size: 13px; font-weight: 700; color: #ffd700; text-transform: uppercase; letter-spacing: 1px; padding: 8px; background: rgba(255,215,0,0.1); border: 1px solid rgba(255,215,0,0.3); border-radius: 6px; margin-bottom: 12px; }
+.r64-grid { display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(8, auto); gap: 6px; }
+.r16-grid .match, .r32-grid .match, .r64-grid .match { margin: 0; width: 100%; min-width: 0; }
 .inner-arrow { position: absolute; top: 50%; width: 40px; height: 2px; transform: translateY(-50%); z-index: 5; }
 .inner-arrow.to-right { background: linear-gradient(90deg, transparent, #ffd700); right: -45px; }
 .inner-arrow.to-right::after { content: ''; position: absolute; right: -6px; top: -4px; width: 0; height: 0; border-left: 8px solid #ffd700; border-top: 5px solid transparent; border-bottom: 5px solid transparent; }
@@ -249,6 +244,7 @@ body::-webkit-scrollbar { display: none; }
 .slider-arrow { width: 40px; height: 40px; font-size: 18px; }
 .r16-grid { grid-template-columns: 1fr; grid-template-rows: repeat(8, auto); }
 .r32-grid { grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(8, auto); }
+.r64-grid { grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(16, auto); }
 .slide { padding: 20px 50px; }
 .side-bracket { flex-direction: column; }
 }
@@ -279,6 +275,7 @@ body::-webkit-scrollbar { display: none; }
 <option value="1/8">1/8 Финала (16 команд)</option>
 <option value="1/16">1/16 Финала (32 команды)</option>
 <option value="1/32">1/32 Финала (64 команды)</option>
+<option value="1/64">1/64 Финала (128 команд)</option>
 </select>
 <button class="btn-create" onclick="createTournament()">Создать</button>
 </div>
@@ -294,6 +291,17 @@ body::-webkit-scrollbar { display: none; }
 <div class="slider-container" id="sliderContainer">
 <button class="slider-arrow left disabled" id="sliderArrowLeft" onclick="slideLeft()">‹</button>
 <div class="slider-track" id="sliderTrack">
+<div class="slide" id="slideL64">
+<div class="slide-content">
+<div class="side-bracket">
+<div class="r64-block" id="r64WestBlock" style="display:none;">
+<div class="r64-col-header">1/64 · ЗАПАД</div>
+<div class="r64-grid" id="r64WestGrid"></div>
+<div class="inner-arrow to-right"></div>
+</div>
+</div>
+</div>
+</div>
 <div class="slide" id="slide0">
 <div class="slide-content">
 <div class="side-bracket" id="leftSideBracket">
@@ -329,6 +337,17 @@ body::-webkit-scrollbar { display: none; }
 <div class="r32-block" id="r32EastBlock" style="display:none;">
 <div class="r32-col-header">1/32 · ВОСТОК</div>
 <div class="r32-grid" id="r32EastGrid"></div>
+<div class="inner-arrow to-left"></div>
+</div>
+</div>
+</div>
+</div>
+<div class="slide" id="slideR64">
+<div class="slide-content">
+<div class="side-bracket" style="justify-content: flex-end;">
+<div class="r64-block" id="r64EastBlock" style="display:none;">
+<div class="r64-col-header">1/64 · ВОСТОК</div>
+<div class="r64-grid" id="r64EastGrid"></div>
 <div class="inner-arrow to-left"></div>
 </div>
 </div>
@@ -452,6 +471,7 @@ var userSearchTarget = null;
 var currentSlide = 1;
 var hasR16 = false;
 var hasR32 = false;
+var hasR64 = false;
 var efMatchIds = ['ef_w1','ef_w2','ef_w3','ef_w4','ef_e1','ef_e2','ef_e3','ef_e4'];
 var r16WestMatchIds = ['r16_w1','r16_w2','r16_w3','r16_w4','r16_w5','r16_w6','r16_w7','r16_w8'];
 var r16EastMatchIds = ['r16_e1','r16_e2','r16_e3','r16_e4','r16_e5','r16_e6','r16_e7','r16_e8'];
@@ -459,6 +479,10 @@ var r16AllMatchIds = r16WestMatchIds.concat(r16EastMatchIds);
 var r32WestMatchIds = ['r32_w1','r32_w2','r32_w3','r32_w4','r32_w5','r32_w6','r32_w7','r32_w8','r32_w9','r32_w10','r32_w11','r32_w12','r32_w13','r32_w14','r32_w15','r32_w16'];
 var r32EastMatchIds = ['r32_e1','r32_e2','r32_e3','r32_e4','r32_e5','r32_e6','r32_e7','r32_e8','r32_e9','r32_e10','r32_e11','r32_e12','r32_e13','r32_e14','r32_e15','r32_e16'];
 var r32AllMatchIds = r32WestMatchIds.concat(r32EastMatchIds);
+var r64WestMatchIds = [];
+var r64EastMatchIds = [];
+for (var i = 1; i <= 32; i++) { r64WestMatchIds.push('r64_w' + i); r64EastMatchIds.push('r64_e' + i); }
+var r64AllMatchIds = r64WestMatchIds.concat(r64EastMatchIds);
 var qfMatchIds = ['qf_w1','qf_w2','qf_e1','qf_e2'];
 var r32Teams = {};
 for (var i = 1; i <= 16; i++) {
@@ -469,6 +493,11 @@ var r16Teams = {};
 for (var i = 1; i <= 8; i++) {
 r16Teams['r16_w' + i] = { left: 'Команда W' + ((i-1)*2+1), right: 'Команда W' + ((i-1)*2+2) };
 r16Teams['r16_e' + i] = { left: 'Команда E' + ((i-1)*2+1), right: 'Команда E' + ((i-1)*2+2) };
+}
+var r64Teams = {};
+for (var i = 1; i <= 32; i++) {
+r64Teams['r64_w' + i] = { left: 'Команда W' + ((i-1)*2+1), right: 'Команда W' + ((i-1)*2+2) };
+r64Teams['r64_e' + i] = { left: 'Команда E' + ((i-1)*2+1), right: 'Команда E' + ((i-1)*2+2) };
 }
 var efTeams = {
 'ef_w1': { left: 'Команда 1', right: 'Команда 2' },
@@ -499,6 +528,15 @@ r16SlotsFromR32.push({ r16Id: 'r16_w' + i, r16Side: 'right' });
 for (var i = 1; i <= 8; i++) {
 r16SlotsFromR32.push({ r16Id: 'r16_e' + i, r16Side: 'left' });
 r16SlotsFromR32.push({ r16Id: 'r16_e' + i, r16Side: 'right' });
+}
+var r32SlotsFromR64 = [];
+for (var i = 1; i <= 16; i++) {
+r32SlotsFromR64.push({ r32Id: 'r32_w' + i, r32Side: 'left' });
+r32SlotsFromR64.push({ r32Id: 'r32_w' + i, r32Side: 'right' });
+}
+for (var i = 1; i <= 16; i++) {
+r32SlotsFromR64.push({ r32Id: 'r32_e' + i, r32Side: 'left' });
+r32SlotsFromR64.push({ r32Id: 'r32_e' + i, r32Side: 'right' });
 }
 var efSlotsFromR16 = [
 { efId: 'ef_w1', efSide: 'left' }, { efId: 'ef_w1', efSide: 'right' },
@@ -634,6 +672,7 @@ renderTrophy();
 renderBracket();
 renderR16Grids();
 renderR32Grids();
+renderR64Grids();
 }
 });
 }
@@ -880,16 +919,17 @@ openModal(document.querySelector('[data-match-id="' + mid + '"]'));
 renderBracket();
 renderR16Grids();
 renderR32Grids();
+renderR64Grids();
 updateJoinSection();
 });
 };
 window.slideLeft = function() {
-if ((!hasR16 && !hasR32) || currentSlide <= 0) return;
+if ((!hasR16 && !hasR32) || currentSlide <= (hasR64 ? 0 : 1)) return;
 currentSlide--;
 updateSlider();
 };
 window.slideRight = function() {
-if ((!hasR16 && !hasR32) || currentSlide >= 2) return;
+if ((!hasR16 && !hasR32) || currentSlide >= (hasR64 ? 4 : 3)) return;
 currentSlide++;
 updateSlider();
 };
@@ -897,15 +937,17 @@ function updateSlider() {
 var track = document.getElementById('sliderTrack');
 var arrowLeft = document.getElementById('sliderArrowLeft');
 var arrowRight = document.getElementById('sliderArrowRight');
-track.style.transform = 'translateX(-' + (currentSlide * 33.3333) + '%)';
+track.style.transform = 'translateX(-' + (currentSlide * 20) + '%)';
+var minSlide = hasR64 ? 0 : 1;
+var maxSlide = hasR64 ? 4 : 3;
 if (!hasR16 && !hasR32) {
 arrowLeft.classList.add('disabled');
 arrowRight.classList.add('disabled');
 } else {
-if (currentSlide === 0) {
+if (currentSlide <= minSlide) {
 arrowLeft.classList.add('disabled');
 arrowRight.classList.remove('disabled');
-} else if (currentSlide === 2) {
+} else if (currentSlide >= maxSlide) {
 arrowLeft.classList.remove('disabled');
 arrowRight.classList.add('disabled');
 } else {
@@ -916,25 +958,41 @@ arrowRight.classList.remove('disabled');
 }
 function updateSliderForTournament() {
 var currentT = tournaments[currentTournamentId] || {};
-hasR16 = currentT.format === '1/16' || currentT.format === '1/32';
-hasR32 = currentT.format === '1/32';
-currentSlide = 1;
+hasR64 = currentT.format === '1/64';
+hasR16 = currentT.format === '1/16' || currentT.format === '1/32' || currentT.format === '1/64';
+hasR32 = currentT.format === '1/32' || currentT.format === '1/64';
+currentSlide = 2;
 updateSlider();
+var r64WestBlock = document.getElementById('r64WestBlock');
+var r64EastBlock = document.getElementById('r64EastBlock');
 var r32WestBlock = document.getElementById('r32WestBlock');
 var r32EastBlock = document.getElementById('r32EastBlock');
 var r16WestBlock = document.getElementById('r16WestBlock');
 var r16EastBlock = document.getElementById('r16EastBlock');
-if (hasR32) {
+if (hasR64) {
+r64WestBlock.style.display = 'block';
+r64EastBlock.style.display = 'block';
+r32WestBlock.style.display = 'block';
+r32EastBlock.style.display = 'block';
+r16WestBlock.style.display = 'block';
+r16EastBlock.style.display = 'block';
+} else if (hasR32) {
+r64WestBlock.style.display = 'none';
+r64EastBlock.style.display = 'none';
 r32WestBlock.style.display = 'block';
 r32EastBlock.style.display = 'block';
 r16WestBlock.style.display = 'block';
 r16EastBlock.style.display = 'block';
 } else if (hasR16) {
+r64WestBlock.style.display = 'none';
+r64EastBlock.style.display = 'none';
 r32WestBlock.style.display = 'none';
 r32EastBlock.style.display = 'none';
 r16WestBlock.style.display = 'block';
 r16EastBlock.style.display = 'block';
 } else {
+r64WestBlock.style.display = 'none';
+r64EastBlock.style.display = 'none';
 r32WestBlock.style.display = 'none';
 r32EastBlock.style.display = 'none';
 r16WestBlock.style.display = 'none';
@@ -952,6 +1010,7 @@ renderTrophy();
 buildBracketHtml();
 buildR16Html();
 buildR32Html();
+buildR64Html();
 attachMatchListeners();
 loadAllMatches(function() {
 var allMatchOrder = getAllMatchOrder();
@@ -959,6 +1018,7 @@ allMatchOrder.forEach(function(mid) { var m = allMatches[mid] || {}; syncMap(mid
 renderBracket();
 renderR16Grids();
 renderR32Grids();
+renderR64Grids();
 updateJoinSection();
 });
 listenToMatches();
@@ -968,7 +1028,12 @@ updateSliderForTournament();
 function getAllMatchOrder() {
 var currentT = tournaments[currentTournamentId] || {};
 var order = [];
-if (currentT.format === '1/32') {
+if (currentT.format === '1/64') {
+order = order.concat(r64AllMatchIds);
+order = order.concat(r32AllMatchIds);
+order = order.concat(r16AllMatchIds);
+order = order.concat(efMatchIds);
+} else if (currentT.format === '1/32') {
 order = order.concat(r32AllMatchIds);
 order = order.concat(r16AllMatchIds);
 order = order.concat(efMatchIds);
@@ -994,19 +1059,24 @@ qf_e1: { left: [], right: [] }, qf_e2: { left: [], right: [] },
 sf_w: { left: [], right: [] }, sf_e: { left: [], right: [] },
 final: { left: [], right: [] }
 };
-if (format === '1/8' || format === '1/16' || format === '1/32') {
+if (format === '1/8' || format === '1/16' || format === '1/32' || format === '1/64') {
 baseMatches.ef_w1 = { left: [], right: [] }; baseMatches.ef_w2 = { left: [], right: [] };
 baseMatches.ef_w3 = { left: [], right: [] }; baseMatches.ef_w4 = { left: [], right: [] };
 baseMatches.ef_e1 = { left: [], right: [] }; baseMatches.ef_e2 = { left: [], right: [] };
 baseMatches.ef_e3 = { left: [], right: [] }; baseMatches.ef_e4 = { left: [], right: [] };
 }
-if (format === '1/16' || format === '1/32') {
+if (format === '1/16' || format === '1/32' || format === '1/64') {
 r16AllMatchIds.forEach(function(mid) {
 baseMatches[mid] = { left: [], right: [] };
 });
 }
-if (format === '1/32') {
+if (format === '1/32' || format === '1/64') {
 r32AllMatchIds.forEach(function(mid) {
+baseMatches[mid] = { left: [], right: [] };
+});
+}
+if (format === '1/64') {
+r64AllMatchIds.forEach(function(mid) {
 baseMatches[mid] = { left: [], right: [] };
 });
 }
@@ -1022,11 +1092,13 @@ document.getElementById('noTournamentMsg').style.display = 'none';
 buildBracketHtml();
 buildR16Html();
 buildR32Html();
+buildR64Html();
 attachMatchListeners();
 allMatches = {};
 renderBracket();
 renderR16Grids();
 renderR32Grids();
+renderR64Grids();
 updateJoinSection();
 listenToMatches();
 prizesEnabled = false;
@@ -1052,6 +1124,7 @@ document.getElementById('noTournamentMsg').style.display = 'none';
 buildBracketHtml();
 buildR16Html();
 buildR32Html();
+buildR64Html();
 attachMatchListeners();
 loadAllMatches(function() {
 var allMatchOrder = getAllMatchOrder();
@@ -1059,6 +1132,7 @@ allMatchOrder.forEach(function(mid) { var m = allMatches[mid] || {}; syncMap(mid
 renderBracket();
 renderR16Grids();
 renderR32Grids();
+renderR64Grids();
 updateJoinSection();
 });
 listenToMatches();
@@ -1074,7 +1148,7 @@ function buildBracketHtml() {
 var currentT = tournaments[currentTournamentId] || {};
 var is18 = currentT.format === '1/8';
 var is116 = currentT.format === '1/16';
-var is132 = currentT.format === '1/32';
+var is132 = currentT.format === '1/32' || currentT.format === '1/64';
 var html = '';
 if (is18 || is116 || is132) {
 html += '<div class="bracket-col">'
@@ -1126,7 +1200,7 @@ document.getElementById('bracketRow').innerHTML = html;
 }
 function buildR16Html() {
 var currentT = tournaments[currentTournamentId] || {};
-var is116 = currentT.format === '1/16' || currentT.format === '1/32';
+var is116 = currentT.format === '1/16' || currentT.format === '1/32' || currentT.format === '1/64';
 var westGrid = document.getElementById('r16WestGrid');
 var eastGrid = document.getElementById('r16EastGrid');
 if (!is116) {
@@ -1149,7 +1223,7 @@ if (eastGrid) eastGrid.innerHTML = eastHtml;
 }
 function buildR32Html() {
 var currentT = tournaments[currentTournamentId] || {};
-var is132 = currentT.format === '1/32';
+var is132 = currentT.format === '1/32' || currentT.format === '1/64';
 var westGrid = document.getElementById('r32WestGrid');
 var eastGrid = document.getElementById('r32EastGrid');
 if (!is132) {
@@ -1172,7 +1246,7 @@ if (eastGrid) eastGrid.innerHTML = eastHtml;
 }
 function renderR16Grids() {
 var currentT = tournaments[currentTournamentId] || {};
-var is116 = currentT.format === '1/16' || currentT.format === '1/32';
+var is116 = currentT.format === '1/16' || currentT.format === '1/32' || currentT.format === '1/64';
 if (!is116) return;
 r16AllMatchIds.forEach(function(mid) {
 var el = document.querySelector('[data-match-id="' + mid + '"]');
@@ -1199,7 +1273,7 @@ if (myNick && (left.indexOf(myNick)!==-1 || right.indexOf(myNick)!==-1)) el.clas
 }
 function renderR32Grids() {
 var currentT = tournaments[currentTournamentId] || {};
-var is132 = currentT.format === '1/32';
+var is132 = currentT.format === '1/32' || currentT.format === '1/64';
 if (!is132) return;
 r32AllMatchIds.forEach(function(mid) {
 var el = document.querySelector('[data-match-id="' + mid + '"]');
@@ -1213,6 +1287,56 @@ var lse = rows[0].querySelector('.match-score'), rse = rows[1].querySelector('.m
 var teams = r32Teams[mid];
 lne.innerHTML = '<span class="team-seed">1/32</span> ' + (left.length > 0 ? escapeHtml(left.join(', ')) : teams.left);
 rne.innerHTML = '<span class="team-seed">1/32</span> ' + (right.length > 0 ? escapeHtml(right.join(', ')) : teams.right);
+lse.textContent = left.length > 0 ? left.length : '';
+rse.textContent = right.length > 0 ? right.length : '';
+rows[0].classList.remove('winner'); rows[1].classList.remove('winner');
+rows[0].classList.remove('is-mine-row'); rows[1].classList.remove('is-mine-row');
+if (myNick) { if (left.indexOf(myNick)!==-1) rows[0].classList.add('is-mine-row'); if (right.indexOf(myNick)!==-1) rows[1].classList.add('is-mine-row'); }
+if (winner==='left') rows[0].classList.add('winner');
+if (winner==='right') rows[1].classList.add('winner');
+el.classList.remove('is-mine');
+if (myNick && (left.indexOf(myNick)!==-1 || right.indexOf(myNick)!==-1)) el.classList.add('is-mine');
+});
+}
+function buildR64Html() {
+var currentT = tournaments[currentTournamentId] || {};
+var is164 = currentT.format === '1/64';
+var westGrid = document.getElementById('r64WestGrid');
+var eastGrid = document.getElementById('r64EastGrid');
+if (!is164) {
+if (westGrid) westGrid.innerHTML = '';
+if (eastGrid) eastGrid.innerHTML = '';
+return;
+}
+var westHtml = '';
+var eastHtml = '';
+for (var i = 1; i <= 32; i++) {
+var midW = 'r64_w' + i;
+var teamsW = r64Teams[midW];
+westHtml += '<div class="match" data-match-id="' + midW + '"><div class="match-row"><div class="match-team"><span class="team-seed">1/64</span> ' + teamsW.left + '</div><div class="match-score"></div></div><div class="match-divider"></div><div class="match-row"><div class="match-team"><span class="team-seed">1/64</span> ' + teamsW.right + '</div><div class="match-score"></div></div></div>';
+var midE = 'r64_e' + i;
+var teamsE = r64Teams[midE];
+eastHtml += '<div class="match" data-match-id="' + midE + '"><div class="match-row"><div class="match-team"><span class="team-seed">1/64</span> ' + teamsE.left + '</div><div class="match-score"></div></div><div class="match-divider"></div><div class="match-row"><div class="match-team"><span class="team-seed">1/64</span> ' + teamsE.right + '</div><div class="match-score"></div></div></div>';
+}
+if (westGrid) westGrid.innerHTML = westHtml;
+if (eastGrid) eastGrid.innerHTML = eastHtml;
+}
+function renderR64Grids() {
+var currentT = tournaments[currentTournamentId] || {};
+var is164 = currentT.format === '1/64';
+if (!is164) return;
+r64AllMatchIds.forEach(function(mid) {
+var el = document.querySelector('[data-match-id="' + mid + '"]');
+if (!el) return;
+var m = allMatches[mid] || {};
+var left = m.left || [], right = m.right || [], winner = m.winner || null;
+var rows = el.querySelectorAll('.match-row');
+if (rows.length < 2) return;
+var lne = rows[0].querySelector('.match-team'), rne = rows[1].querySelector('.match-team');
+var lse = rows[0].querySelector('.match-score'), rse = rows[1].querySelector('.match-score');
+var teams = r64Teams[mid];
+lne.innerHTML = '<span class="team-seed">1/64</span> ' + (left.length > 0 ? escapeHtml(left.join(', ')) : teams.left);
+rne.innerHTML = '<span class="team-seed">1/64</span> ' + (right.length > 0 ? escapeHtml(right.join(', ')) : teams.right);
 lse.textContent = left.length > 0 ? left.length : '';
 rse.textContent = right.length > 0 ? right.length : '';
 rows[0].classList.remove('winner'); rows[1].classList.remove('winner');
@@ -1241,6 +1365,7 @@ document.getElementById('cancelRenameIcon').style.display = 'none';
 renderBracket();
 renderR16Grids();
 renderR32Grids();
+renderR64Grids();
 };
 window.onStartClick = function() {
 if (!isAdmin) return;
@@ -1331,7 +1456,8 @@ else { inputArea.style.display = 'none'; guestBlock.style.display = ''; }
 function hasQfSpace() {
 var currentT = tournaments[currentTournamentId] || {};
 var targetMatchIds;
-if (currentT.format === '1/32') targetMatchIds = r32AllMatchIds;
+if (currentT.format === '1/64') targetMatchIds = r64AllMatchIds;
+else if (currentT.format === '1/32') targetMatchIds = r32AllMatchIds;
 else if (currentT.format === '1/16') targetMatchIds = r16AllMatchIds;
 else if (currentT.format === '1/8') targetMatchIds = efMatchIds;
 else targetMatchIds = qfMatchIds;
@@ -1355,7 +1481,8 @@ window.joinTournament = function() {
 if (!isLoggedIn()) { alert('Войдите на сайт, чтобы участвовать в турнире!'); return; }
 var currentT = tournaments[currentTournamentId] || {};
 var targetMatchIds;
-if (currentT.format === '1/32') targetMatchIds = r32AllMatchIds;
+if (currentT.format === '1/64') targetMatchIds = r64AllMatchIds;
+else if (currentT.format === '1/32') targetMatchIds = r32AllMatchIds;
 else if (currentT.format === '1/16') targetMatchIds = r16AllMatchIds;
 else if (currentT.format === '1/8') targetMatchIds = efMatchIds;
 else targetMatchIds = qfMatchIds;
@@ -1375,13 +1502,14 @@ db.ref(tPath('matches/' + pick.matchId + '/' + pick.side)).set(arr).then(functio
 allMatches[pick.matchId] = allMatches[pick.matchId] || {};
 allMatches[pick.matchId][pick.side] = arr;
 updateJoinSection(); renderBracket(); renderR16Grids(); renderR32Grids();
+renderR64Grids();
 });
 };
 function renderBracket() {
 var currentT = tournaments[currentTournamentId] || {};
 var is18 = currentT.format === '1/8';
 var is116 = currentT.format === '1/16';
-var is132 = currentT.format === '1/32';
+var is132 = currentT.format === '1/32' || currentT.format === '1/64';
 var centralMatchOrder = [];
 if (is18 || is116 || is132) centralMatchOrder = centralMatchOrder.concat(efMatchIds);
 centralMatchOrder = centralMatchOrder.concat(qfMatchIds);
@@ -1483,7 +1611,8 @@ loadAllMatches(function() {
 var m = allMatches[mid] || {};
 var left = m.left || [], right = m.right || [];
 var teams;
-if (mid.startsWith('r32_')) teams = r32Teams[mid];
+if (mid.startsWith('r64_')) teams = r64Teams[mid];
+else if (mid.startsWith('r32_')) teams = r32Teams[mid];
 else if (mid.startsWith('r16_')) teams = r16Teams[mid];
 else if (mid.startsWith('ef_')) teams = efTeams[mid];
 else if (mid.startsWith('qf_')) teams = qfTeams[mid];
@@ -1590,7 +1719,8 @@ arr.push(nick);
 db.ref(tPath('matches/'+mid+'/'+side)).set(arr).then(function() {
 allMatches[mid] = allMatches[mid]||{}; allMatches[mid][side] = arr;
 inp.value=''; syncMap(mid, allMatches[mid]);
-openModal(document.querySelector('[data-match-id="'+mid+'"]')); renderBracket(); renderR16Grids(); renderR32Grids(); updateJoinSection();
+openModal(document.querySelector('[data-match-id="'+mid+'"]')); renderBracket(); renderR16Grids(); renderR32Grids();
+renderR64Grids(); updateJoinSection();
 });
 };
 window.removeParticipant = function(mid, side, idx) {
@@ -1598,7 +1728,8 @@ var arr = (allMatches[mid]||{})[side]||[]; arr.splice(idx,1);
 db.ref(tPath('matches/'+mid+'/'+side)).set(arr).then(function() {
 allMatches[mid] = allMatches[mid]||{}; allMatches[mid][side] = arr;
 syncMap(mid, allMatches[mid]);
-openModal(document.querySelector('[data-match-id="'+mid+'"]')); renderBracket(); renderR16Grids(); renderR32Grids(); updateJoinSection();
+openModal(document.querySelector('[data-match-id="'+mid+'"]')); renderBracket(); renderR16Grids(); renderR32Grids();
+renderR64Grids(); updateJoinSection();
 });
 };
 window.confirmWinner = function(mid, side) {
@@ -1606,6 +1737,19 @@ var m = allMatches[mid]||{}; if (m.winner) { alert('Победитель уже 
 var winArr = m[side]||[];
 var updates = {};
 updates[tPath('matches/'+mid+'/winner')] = side;
+if (mid.startsWith('r64_')) {
+var distribution = {};
+winArr.forEach(function(p) {
+var avail = r32SlotsFromR64.filter(function(s) { var a = (allMatches[s.r32Id]||{})[s.r32Side]||[]; return a.length < MAX_PLAYERS; });
+if (avail.length===0) return;
+var slot = avail[Math.floor(Math.random()*avail.length)];
+var r32Arr = (allMatches[slot.r32Id]||{})[slot.r32Side]||[]; r32Arr.push(p);
+updates[tPath('matches/'+slot.r32Id+'/'+slot.r32Side)] = r32Arr;
+allMatches[slot.r32Id] = allMatches[slot.r32Id]||{}; allMatches[slot.r32Id][slot.r32Side] = r32Arr;
+distribution[p] = { r32Id: slot.r32Id, r32Side: slot.r32Side };
+});
+updates[tPath('distribution/'+mid)] = distribution;
+}
 if (mid.startsWith('r32_')) {
 var distribution = {};
 winArr.forEach(function(p) {
@@ -1694,7 +1838,8 @@ var runnersUp2 = (allMatches['final']||{})[loseSide2] || [];
 db.ref(tPath('finalResult')).set({ winners: winners2, runnersUp: runnersUp2, time: Date.now() });
 }
 loadAllMatches(function() {
-openModal(document.querySelector('[data-match-id="'+mid+'"]')); renderBracket(); renderR16Grids(); renderR32Grids(); updateJoinSection();
+openModal(document.querySelector('[data-match-id="'+mid+'"]')); renderBracket(); renderR16Grids(); renderR32Grids();
+renderR64Grids(); updateJoinSection();
 });
 });
 };
@@ -1709,6 +1854,25 @@ if (mid === 'final') {
 db.ref(tPath('finalResult')).remove();
 updates[tPath('matches/final/prizes')] = null;
 }
+if (mid.startsWith('r64_')) {
+db.ref(tPath('distribution/'+mid)).once('value').then(function(snap) {
+var dist = snap.val()||{}; var r32ToRemove = {};
+Object.keys(dist).forEach(function(p) { var d = dist[p]; var key = d.r32Id+'/'+d.r32Side; if (!r32ToRemove[key]) r32ToRemove[key]=[]; r32ToRemove[key].push(p); });
+Object.keys(r32ToRemove).forEach(function(key) {
+var parts = key.split('/'); var r32Id=parts[0], r32Side=parts[1];
+var arr = (allMatches[r32Id]||{})[r32Side]||[];
+r32ToRemove[key].forEach(function(p) { var idx = arr.indexOf(p); if (idx!==-1) arr.splice(idx,1); });
+updates[tPath('matches/'+key)] = arr;
+allMatches[r32Id] = allMatches[r32Id]||{}; allMatches[r32Id][r32Side] = arr;
+});
+updates[tPath('distribution/'+mid)] = null;
+db.ref().update(updates).then(function() {
+loadAllMatches(function() { openModal(document.querySelector('[data-match-id="'+mid+'"]')); renderBracket(); renderR16Grids(); renderR32Grids();
+renderR64Grids(); updateJoinSection(); });
+});
+});
+return;
+}
 if (mid.startsWith('r32_')) {
 db.ref(tPath('distribution/'+mid)).once('value').then(function(snap) {
 var dist = snap.val()||{}; var r16ToRemove = {};
@@ -1722,7 +1886,8 @@ allMatches[r16Id] = allMatches[r16Id]||{}; allMatches[r16Id][r16Side] = arr;
 });
 updates[tPath('distribution/'+mid)] = null;
 db.ref().update(updates).then(function() {
-loadAllMatches(function() { openModal(document.querySelector('[data-match-id="'+mid+'"]')); renderBracket(); renderR16Grids(); renderR32Grids(); updateJoinSection(); });
+loadAllMatches(function() { openModal(document.querySelector('[data-match-id="'+mid+'"]')); renderBracket(); renderR16Grids(); renderR32Grids();
+renderR64Grids(); updateJoinSection(); });
 });
 });
 return;
@@ -1740,7 +1905,8 @@ allMatches[efId] = allMatches[efId]||{}; allMatches[efId][efSide] = arr;
 });
 updates[tPath('distribution/'+mid)] = null;
 db.ref().update(updates).then(function() {
-loadAllMatches(function() { openModal(document.querySelector('[data-match-id="'+mid+'"]')); renderBracket(); renderR16Grids(); renderR32Grids(); updateJoinSection(); });
+loadAllMatches(function() { openModal(document.querySelector('[data-match-id="'+mid+'"]')); renderBracket(); renderR16Grids(); renderR32Grids();
+renderR64Grids(); updateJoinSection(); });
 });
 });
 return;
@@ -1758,7 +1924,8 @@ allMatches[qfId] = allMatches[qfId]||{}; allMatches[qfId][qfSide] = arr;
 });
 updates[tPath('distribution/'+mid)] = null;
 db.ref().update(updates).then(function() {
-loadAllMatches(function() { openModal(document.querySelector('[data-match-id="'+mid+'"]')); renderBracket(); renderR16Grids(); renderR32Grids(); updateJoinSection(); });
+loadAllMatches(function() { openModal(document.querySelector('[data-match-id="'+mid+'"]')); renderBracket(); renderR16Grids(); renderR32Grids();
+renderR64Grids(); updateJoinSection(); });
 });
 });
 return;
@@ -1776,7 +1943,8 @@ allMatches[sfId] = allMatches[sfId]||{}; allMatches[sfId][sfSide] = arr;
 });
 updates[tPath('distribution/'+mid)] = null;
 db.ref().update(updates).then(function() {
-loadAllMatches(function() { openModal(document.querySelector('[data-match-id="'+mid+'"]')); renderBracket(); renderR16Grids(); renderR32Grids(); updateJoinSection(); });
+loadAllMatches(function() { openModal(document.querySelector('[data-match-id="'+mid+'"]')); renderBracket(); renderR16Grids(); renderR32Grids();
+renderR64Grids(); updateJoinSection(); });
 });
 });
 return;
@@ -1793,13 +1961,15 @@ allMatches['final'] = allMatches['final']||{}; allMatches['final'][finSide] = ar
 });
 updates[tPath('distribution/'+mid)] = null;
 db.ref().update(updates).then(function() {
-loadAllMatches(function() { openModal(document.querySelector('[data-match-id="'+mid+'"]')); renderBracket(); renderR16Grids(); renderR32Grids(); updateJoinSection(); });
+loadAllMatches(function() { openModal(document.querySelector('[data-match-id="'+mid+'"]')); renderBracket(); renderR16Grids(); renderR32Grids();
+renderR64Grids(); updateJoinSection(); });
 });
 });
 return;
 }
 db.ref().update(updates).then(function() {
-loadAllMatches(function() { openModal(document.querySelector('[data-match-id="'+mid+'"]')); renderBracket(); renderR16Grids(); renderR32Grids(); updateJoinSection(); });
+loadAllMatches(function() { openModal(document.querySelector('[data-match-id="'+mid+'"]')); renderBracket(); renderR16Grids(); renderR32Grids();
+renderR64Grids(); updateJoinSection(); });
 });
 };
 function renderChat(snap) {
@@ -1857,6 +2027,7 @@ allMatchOrder.forEach(function(mid) { var m = allMatches[mid] || {}; syncMap(mid
 renderBracket();
 renderR16Grids();
 renderR32Grids();
+renderR64Grids();
 updateJoinSection();
 if (currentMatchId && allMatches[currentMatchId]) {
 var m = allMatches[currentMatchId];
@@ -1983,6 +2154,7 @@ document.getElementById('noTournamentMsg').style.display = 'none';
 buildBracketHtml();
 buildR16Html();
 buildR32Html();
+buildR64Html();
 attachMatchListeners();
 loadAllMatches(function() {
 var allMatchOrder = getAllMatchOrder();
@@ -1990,6 +2162,7 @@ allMatchOrder.forEach(function(mid) { var m = allMatches[mid] || {}; syncMap(mid
 renderBracket();
 renderR16Grids();
 renderR32Grids();
+renderR64Grids();
 updateJoinSection();
 });
 listenToMatches();
