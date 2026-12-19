@@ -59,12 +59,12 @@ body::-webkit-scrollbar { display: none; }
 .r64-grid { display: grid; grid-template-columns: repeat(8, 1fr); grid-template-rows: repeat(4, auto); gap: 6px; }
 .r128-block { position: relative; flex-shrink: 0; }
 .r128-col-header { text-align: center; font-size: 10px; font-weight: 700; color: #ffd700; text-transform: uppercase; letter-spacing: 0.5px; padding: 6px; background: rgba(255,215,0,0.1); border: 1px solid rgba(255,215,0,0.3); border-radius: 6px; margin-bottom: 10px; }
-.r128-grid { display: grid; grid-template-columns: repeat(16, 1fr); grid-template-rows: repeat(4, auto); gap: 4px; }
-.r128-grid .match { margin: 0; width: 100%; min-width: 65px; }
-.r128-grid .match-row { padding: 4px 5px; font-size: 6.5px; }
-.r128-grid .match-team { gap: 3px; }
-.r128-grid .team-seed { font-size: 5.5px; padding: 1px 2px; min-width: 10px; }
-.r128-grid .match-score { font-size: 7px; min-width: 11px; }
+.r128-grid { display: grid; grid-template-columns: repeat(11, 1fr); grid-template-rows: repeat(6, auto); gap: 4px; }
+.r128-grid .match { margin: 0; width: 100%; min-width: 85px; }
+.r128-grid .match-row { padding: 5px 7px; font-size: 8.5px; }
+.r128-grid .match-team { gap: 4px; }
+.r128-grid .team-seed { font-size: 7px; padding: 2px 3px; min-width: 13px; }
+.r128-grid .match-score { font-size: 9px; min-width: 14px; }
 .r16-grid .match, .r32-grid .match, .r64-grid .match { margin: 0; width: 100%; min-width: 0; }
 .inner-arrow { position: absolute; top: 50%; width: 40px; height: 2px; transform: translateY(-50%); z-index: 5; }
 .inner-arrow.to-right { background: linear-gradient(90deg, transparent, #ffd700); right: -45px; }
@@ -256,7 +256,7 @@ body::-webkit-scrollbar { display: none; }
 .r16-grid { grid-template-columns: 1fr; grid-template-rows: repeat(8, auto); }
 .r32-grid { grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(8, auto); }
 .r64-grid { grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(8, auto); }
-.r128-grid { grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(16, auto); }
+.r128-grid { grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(32, auto); }
 .slide { padding: 20px 50px; }
 .side-bracket { flex-direction: column; }
 }
