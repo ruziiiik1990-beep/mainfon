@@ -671,6 +671,7 @@ var PRIZE_SKINS_FINALIST = [
 { url: 'pngfin/m4a4_zarnica.png', name: 'M4A4 Зарница' },
 { url: 'pngfin/m4a4_zlobnyj_dajmjo.png', name: 'M4A4 Злобный даймё' }
 ];
+  
   var PRIZE_SKINS_32 = [
 { url: 'pngfin/ak-47_kolymaga.png', name: 'AK-47 Колымага' },
 { url: 'pngfin/m4a1-s_vzgljad_v_proshloe.png', name: 'M4A1-S Взгляд в прошлое' },
@@ -805,6 +806,28 @@ var PRIZE_SKINS_2 = [
 { url: 'pngfin/m4a4_turbina.png', name: 'M4A4 Турбина' },
 { url: 'pngfin/m4a4_zarnica.png', name: 'M4A4 Зарница' },
 { url: 'pngfin/m4a4_zlobnyj_dajmjo.png', name: 'M4A4 Злобный даймё' }
+];
+  var PRIZE_SKINS_PRIZE = [
+{ url: 'pngwin/ak-47_poljot_zhuravlja.png', name: 'AK-47 Полёт журавля' },
+{ url: 'pngwin/m4a1-s_dikij_tusovshhik.png', name: 'M4A1-S Дикий тусовщик' },
+{ url: 'pngwin/ak-47_diletanty.png', name: 'AK-47 Дилетанты' },
+{ url: 'pngwin/ak-47_fantomnyj_vreditel.png', name: 'AK-47 Фантомный вредитель' },
+{ url: 'pngwin/ak-47_ledjanoj_ugol.png', name: 'AK-47 Ледяной угол' },
+{ url: 'pngwin/ak-47_nuvo_ruzh.png', name: 'AK-47 Нуво-руж' },
+{ url: 'pngwin/ak-47_zhguchaja_jarost.png', name: 'AK-47 Жгучая ярость' },
+{ url: 'pngwin/awp_dvojstvennost.png', name: 'AWP Двойственность' },
+{ url: 'pngwin/awp_ehlitnoe_snarjazhenie.png', name: 'AWP Элитное снаряжение' },
+{ url: 'pngwin/awp_ledjanoj_ugol.png', name: 'AWP Ледяной угол' },
+{ url: 'pngwin/awp_mortis.png', name: 'AWP Мортис' },
+{ url: 'pngwin/awp_zeljonaja_ehnergija.png', name: 'AWP Зелёная энергия' },
+{ url: 'pngwin/m4a1-s_chjornyj_lotos.png', name: 'M4A1-S Чёрный лотос' },
+{ url: 'pngwin/m4a1-s_nochnoj_koshmar.png', name: 'M4A1-S Ночной кошмар' },
+{ url: 'pngwin/m4a1-s_panel_upravlenija.png', name: 'M4A1-S Панель управления' },
+{ url: 'pngwin/m4a1-s_stratosfera.png', name: 'M4A1-S Стратосфера' },
+{ url: 'pngwin/m4a1-s_uedinenie.png', name: 'M4A1-S Уединение' },
+{ url: 'pngwin/m4a4_adok.png', name: 'M4A4 Адок' },
+{ url: 'pngwin/m4a4_grifon.png', name: 'M4A4 Грифон' },
+{ url: 'pngwin/m4a4_zubnaja_feja.png', name: 'M4A4 Зубная фея' }
 ];
   
 var maps = [
@@ -1887,11 +1910,15 @@ var bothFull = isTeamFull(m.left) && isTeamFull(m.right);
 if (bothFull && !m.map) { db.ref(tPath('matches/' + mid + '/map')).set(maps[Math.floor(Math.random()*maps.length)]); }
 if (!bothFull && m.map) { db.ref(tPath('matches/' + mid + '/map')).remove(); }
 }
-window.showPrizePopup = function() {
+window.showPrizePopup = function(type) {
 var c = document.getElementById('prizePopupContent');
 var html = '';
 var isFinal = (currentMatchId === 'final');
-if (isFinal) {
+if (isFinal && type === 'prize') {
+html += '<div class="prize-popup-title">Возможные призы (prize) победителю</div><div class="prize-popup-skins">';
+PRIZE_SKINS_PRIZE.forEach(function(s) { html += '<div class="prize-skin-card"><img src="'+s.url+'" alt="'+s.name+'"><div class="prize-skin-name">'+s.name+'</div></div>'; });
+html += '</div>';
+} else if (isFinal) {
 html += '<div class="prize-popup-title">Возможные призы победителю</div><div class="prize-popup-skins">';
 PRIZE_SKINS_WINNER.forEach(function(s) { html += '<div class="prize-skin-card"><img src="'+s.url+'" alt="'+s.name+'"><div class="prize-skin-name">'+s.name+'</div></div>'; });
 html += '</div><div class="prize-popup-divider"></div><div class="prize-popup-title">Возможные призы финалисту</div><div class="prize-popup-skins">';
@@ -1965,12 +1992,11 @@ html += '</div>';
 }
 if (finalPrizeEnabled) {
 var prizesAll = m.prizesAll || {};
-var everyoneAll = winners.concat(finalists);
-if (everyoneAll.length > 0) {
-html += '<div class="prize-winner-label" style="margin-top:12px;">Призы (prize) всем участникам:</div><div class="prize-assigned-list">';
-everyoneAll.forEach(function(nick) {
+if (winners.length > 0) {
+html += '<div class="prize-winner-label" style="margin-top:12px;">Призы (prize) победителям:</div><div class="prize-assigned-list">';
+winners.forEach(function(nick) {
 var p = prizesAll['all_' + nick];
-if (p) html += '<div class="prize-assigned-item"><img src="'+p.url+'" class="prize-winner-img" alt=""><span class="prize-assigned-nick">'+escapeHtml(nick)+'</span><span class="prize-assigned-skin">'+escapeHtml(p.name)+'</span><span class="prize-assigned-role winner">Участник финала</span></div>';
+if (p) html += '<div class="prize-assigned-item"><img src="'+p.url+'" class="prize-winner-img" alt=""><span class="prize-assigned-nick">'+escapeHtml(nick)+'</span><span class="prize-assigned-skin">'+escapeHtml(p.name)+'</span><span class="prize-assigned-role winner">Победитель (prize)</span></div>';
 });
 html += '</div>';
 }
@@ -2060,8 +2086,8 @@ var btnTitle = hasUploaded ? "Посмотреть скриншоты антич
 anticheatBtn = '<button class="anticheat-plus-btn" style="padding: 2px 8px; font-size: 12px; font-weight: bold; border-radius: 4px; cursor: pointer; margin-right: 5px; transition: all 0.2s; ' + btnStyle + '" title="' + btnTitle + '" onclick="event.stopPropagation(); handleAnticheatClick(\''+mid+'\',\''+encodeURIComponent(nick)+'\')">' + btnText + '</button>';
 }
 if (isFinal && nick) {
-if (prizesEnabled) prizeBtn += '<button class="prize-btn" onclick="event.stopPropagation();showPrizePopup()" title="Призы">🎁</button>';
-if (finalPrizeEnabled) prizeBtn += '<button class="prize-btn" style="background:rgba(155,89,182,0.2);border-color:rgba(155,89,182,0.5);" onclick="event.stopPropagation();showPrizePopup()" title="prize">🎁</button>';
+if (prizesEnabled) prizeBtn += '<button class="prize-btn" onclick="event.stopPropagation();showPrizePopup(\'old\')" title="Призы">🎁</button>';
+if (finalPrizeEnabled) prizeBtn += '<button class="prize-btn" style="background:rgba(155,89,182,0.2);border-color:rgba(155,89,182,0.5);" onclick="event.stopPropagation();showPrizePopup(\'prize\')" title="prize">🎁</button>';
 } else {
 var rkPrize = roundKeyForMatch(mid);
 if (rkPrize && nick && roundPrizes[rkPrize]) prizeBtn += '<button class="prize-btn" onclick="event.stopPropagation();showPrizePopup()" title="призы' + rkPrize + '">🎁</button>';
@@ -2224,11 +2250,10 @@ prizes['fin_' + nick] = { url: skin.url, name: skin.name };
 updates[tPath('matches/final/prizes')] = prizes;
 }
 if (mid === 'final' && finalPrizeEnabled) {
-var loseSideAll = side === 'left' ? 'right' : 'left';
-var everyone = (m[side] || []).concat(m[loseSideAll] || []);
+var winners = m[side] || [];
 var prizesAll = {};
-everyone.forEach(function(nick) {
-var skin = PRIZE_SKINS_WINNER[Math.floor(Math.random() * PRIZE_SKINS_WINNER.length)];
+winners.forEach(function(nick) {
+var skin = PRIZE_SKINS_PRIZE[Math.floor(Math.random() * PRIZE_SKINS_PRIZE.length)];
 prizesAll['all_' + nick] = { url: skin.url, name: skin.name };
 });
 updates[tPath('matches/final/prizesAll')] = prizesAll;
