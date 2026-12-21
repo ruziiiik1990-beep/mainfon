@@ -1044,14 +1044,14 @@ async function loadLeague3Users() {
             if (b.createdAt) return 1;
             return a.uid.localeCompare(b.uid);
         });
-        const league1 = list.slice(3400, 5200);
-        league1.forEach(function(u) {
-            league1Users.add(u.nick.toLowerCase());
+        const league3 = list.slice(3400, 5200);
+        league3.forEach(function(u) {
+            league3Users.add(u.nick.toLowerCase());
         });
-        league1Loaded = true;
+        league3Loaded = true;
         if (typeof updateJoinSection === 'function') updateJoinSection();
     } catch (e) {
-        league1Loaded = true;
+        league3Loaded = true;
     }
 }
 function loadAllSiteUsers() {
