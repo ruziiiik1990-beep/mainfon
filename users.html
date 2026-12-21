@@ -344,12 +344,13 @@ tbody tr:hover td {
     const TABRIKA_HOST = ['api', 'tabrica', 'ru'].join('.');
     const TABRIKA_API_URL = `https://${TABRIKA_HOST}/public/v1/databases/241/tables/337/records`;
 
-    const LEAGUES = [
+      const LEAGUES = [
         { id: 1, name: 'League 1', start: 0,    limit: 1700 },
         { id: 2, name: 'League 2', start: 1700, limit: 1700 },
         { id: 3, name: 'League 3', start: 3400, limit: 1800 },
         { id: 4, name: 'League 4', start: 5200, limit: 1800 },
-        { id: 5, name: 'League 5', start: 7000, limit: 2000 }
+        { id: 5, name: 'League 5', start: 7000, limit: 2000 },
+        { id: 6, name: 'Waiting',   start: 9000, limit: null, isWaiting: true }
     ];
 
     let allUsers = [];
@@ -365,15 +366,21 @@ tbody tr:hover td {
             .replace(/'/g, '&#039;');
     }
 
-    function renderTabs() {
+     function renderTabs() {
         const tabsEl = document.getElementById('leagueTabs');
         let html = '';
         LEAGUES.forEach((league, idx) => {
-            const slice = allUsers.slice(league.start, league.start + league.limit);
             const activeClass = idx === currentLeagueIndex ? ' active' : '';
+            let countText;
+            if (league.isWaiting) {
+                countText = allUsers.slice(league.start).length;
+            } else {
+                const slice = allUsers.slice(league.start, league.start + league.limit);
+                countText = slice.length + ' / ' + league.limit;
+            }
             html += `<button class="league-tab${activeClass}" onclick="selectLeague(${idx})">
                         ${league.name}
-                        <span class="tab-count">${slice.length} / ${league.limit}</span>
+                        <span class="tab-count">${countText}</span>
                      </button>`;
         });
         tabsEl.innerHTML = html;
@@ -386,10 +393,33 @@ tbody tr:hover td {
         document.getElementById('tableScroll').scrollTop = 0;
     };
 
-    function renderTable() {
+       function renderTable() {
         const league = LEAGUES[currentLeagueIndex];
         const tbody = document.getElementById('usersTableBody');
         let rowsHtml = '';
+
+        if (league.isWaiting) {
+            const waitingUsers = allUsers.slice(league.start);
+            if (waitingUsers.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="2" class="empty-dash">Ожидающих нет</td></tr>';
+                document.getElementById('leagueInfoFooter').textContent = 'Waiting · Участников: 0';
+                return;
+            }
+            waitingUsers.forEach(function(user, i) {
+                const displayNum = league.start + i + 1;
+                const profileHref = user.uid
+                    ? 'profile.html?uid=' + encodeURIComponent(user.uid)
+                    : 'profile.html?nick=' + encodeURIComponent(user.nick);
+                rowsHtml += `<tr>
+                                <td class="rank">${displayNum}</td>
+                                <td><a class="user-link" href="${profileHref}">${escapeHtml(user.nick)}</a></td>
+                             </tr>`;
+            });
+            tbody.innerHTML = rowsHtml;
+            document.getElementById('leagueInfoFooter').textContent =
+                'Waiting · Участников: ' + waitingUsers.length + ' (Места 9001+)';
+            return;
+        }
 
         for (let i = 0; i < league.limit; i++) {
             const globalIndex = league.start + i;
