@@ -687,10 +687,10 @@ html, body {
             <span class="league-badge">L1</span>
             League 1
         </button>
-        <button class="league-tab" data-league="2">
-            <span class="league-badge">L2</span>
-            League 2
-        </button>
+        <button class="league-tab" data-league="2" style="display:none;">
+    <span class="league-badge">L2</span>
+    League 2
+</button>
     </div>
 
     <!-- League 1 -->
@@ -860,6 +860,88 @@ fetch('header.html')
     var auth = firebase.auth();
     var LOGO_URL = 'png/logo1.jpg';
     var isAdmin = false;
+    var LEAGUES = [
+    { id: 1, name: 'League 1', start: 0,    limit: 1700 },
+    { id: 2, name: 'League 2', start: 1700, limit: 1700 },
+    { id: 3, name: 'League 3', start: 3400, limit: 1800 },
+    { id: 4, name: 'League 4', start: 5200, limit: 1800 },
+    { id: 5, name: 'League 5', start: 7000, limit: 2000 }
+];
+
+var totalUsers = 0;
+
+function getLeagueThreshold(id) {
+    var sum = 0;
+    for (var i = 0; i < LEAGUES.length; i++) {
+        if (LEAGUES[i].id >= id) break;
+        sum += LEAGUES[i].limit;
+    }
+    return sum;
+}
+
+function updateLeagueVisibility() {
+    var tab2 = document.querySelector('.league-tab[data-league="2"]');
+    if (!tab2) return;
+    var threshold = getLeagueThreshold(2);
+    var show = isAdmin || totalUsers >= threshold;
+
+    if (show) {
+        tab2.style.display = '';
+    } else {
+        tab2.style.display = 'none';
+        if (tab2.classList.contains('active')) {
+            document.querySelectorAll('.league-tab').forEach(function(b) {
+                b.classList.toggle('active', b.dataset.league === '1');
+            });
+            document.querySelectorAll('.league-pane').forEach(function(p) {
+                p.classList.toggle('active', p.dataset.league === '1');
+            });
+        }
+    }
+}
+
+var fbUsers = null;
+var fbUsernames = null;
+
+function rebuildUserCount() {
+    var usersMap = {};
+
+    if (fbUsers && typeof fbUsers === 'object') {
+        Object.keys(fbUsers).forEach(function(uid) {
+            var u = fbUsers[uid];
+            if (!u) return;
+            var nick = u.nick || (u.email ? u.email.split('@')[0] : null);
+            if (!nick) return;
+            var clean = String(nick).trim();
+            if (!clean) return;
+            usersMap[clean.toLowerCase()] = uid;
+        });
+    }
+
+    if (fbUsernames && typeof fbUsernames === 'object') {
+        Object.keys(fbUsernames).forEach(function(nick) {
+            var uid = fbUsernames[nick];
+            if (!uid) return;
+            var clean = String(nick).trim();
+            if (!clean) return;
+            var key = clean.toLowerCase();
+            if (!usersMap[key]) usersMap[key] = uid;
+        });
+    }
+
+    totalUsers = Object.keys(usersMap).length;
+    updateLeagueVisibility();
+}
+
+db.ref('users').on('value', function(snap) {
+    fbUsers = snap.val();
+    rebuildUserCount();
+});
+
+db.ref('usernames').on('value', function(snap) {
+    fbUsernames = snap.val();
+    rebuildUserCount();
+});
 
     function escapeHtml(t) {
         if (!t) return '';
@@ -974,6 +1056,7 @@ fetch('header.html')
                     document.getElementById('btnReset1').classList.add('visible');
                     document.getElementById('btnReset2').classList.add('visible');
                 }
+                updateLeagueVisibility();
             });
         });
     });
