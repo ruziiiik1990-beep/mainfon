@@ -502,6 +502,9 @@ var tournaments = {};
 var prizesEnabled = false;
 var allSiteUsers = [];
 var userSearchTarget = null;
+var league1Users = new Set();
+var league1Loaded = false;
+var DB_URL = "https://ak4ak-8be45-default-rtdb.europe-west1.firebasedatabase.app";
 var currentSlide = 1;
 var hasR16 = false;
 var hasR32 = false;
@@ -993,6 +996,64 @@ img.src = trophyUrl;
 container.style.display = 'none';
 }
 }
+  async function fetchFirebaseNode(path) {
+    try {
+        const res = await fetch(`${DB_URL}/${path}.json`);
+        if (!res.ok) return null;
+        return await res.json();
+    } catch (e) {
+        return null;
+    }
+}
+
+async function loadLeague1Users() {
+    try {
+        const [usersData, usernamesData] = await Promise.all([
+            fetchFirebaseNode('users'),
+            fetchFirebaseNode('usernames')
+        ]);
+        const usersMap = {};
+        function addUser(nick, uid, createdAt) {
+            if (!nick || !uid) return;
+            const cleanNick = String(nick).trim();
+            if (!cleanNick) return;
+            const key = cleanNick.toLowerCase();
+            if (!usersMap[key]) {
+                usersMap[key] = { uid: uid, nick: cleanNick, createdAt: createdAt || 0 };
+            } else if (!usersMap[key].createdAt && createdAt) {
+                usersMap[key].createdAt = createdAt;
+            }
+        }
+        if (usersData && typeof usersData === 'object') {
+            Object.keys(usersData).forEach(function(uid) {
+                const u = usersData[uid];
+                if (!u) return;
+                const nick = u.nick || (u.email ? u.email.split('@')[0] : null);
+                addUser(nick, uid, u.createdAt || u.regDate || 0);
+            });
+        }
+        if (usernamesData && typeof usernamesData === 'object') {
+            Object.keys(usernamesData).forEach(function(nick) {
+                addUser(nick, usernamesData[nick], 0);
+            });
+        }
+        const list = Object.values(usersMap);
+        list.sort(function(a, b) {
+            if (a.createdAt && b.createdAt) return a.createdAt - b.createdAt;
+            if (a.createdAt) return -1;
+            if (b.createdAt) return 1;
+            return a.uid.localeCompare(b.uid);
+        });
+        const league1 = list.slice(0, 1700);
+        league1.forEach(function(u) {
+            league1Users.add(u.nick.toLowerCase());
+        });
+        league1Loaded = true;
+        if (typeof updateJoinSection === 'function') updateJoinSection();
+    } catch (e) {
+        league1Loaded = true;
+    }
+}
 function loadAllSiteUsers() {
 return Promise.all([
 db.ref('users').once('value'),
@@ -1070,6 +1131,7 @@ renderUserSearchList(query);
 function renderUserSearchList(query) {
 var listEl = document.getElementById('userSearchList');
 var filtered = allSiteUsers.filter(function(u) {
+if (!league1Users.has(u.nick.toLowerCase())) return false;
 if (!query) return true;
 return u.nick.toLowerCase().indexOf(query) !== -1;
 });
@@ -1374,6 +1436,7 @@ if (!confirm('Удалить этот турнир полностью? Все д
 db.ref('playoff/tournaments/' + currentTournamentId).remove().then(function() {
 currentTournamentId = null;
 allMatches = {};
+loadLeague1Users();
 loadTournaments(function(sorted) {
 if (sorted.length > 0) {
 populateTournamentSelect(sorted[0].id);
@@ -1825,11 +1888,14 @@ var s = document.getElementById('joinSection');
 if (!currentTournamentId) { s.innerHTML = ''; return; }
 if (!isLoggedIn()) { s.innerHTML = '<p class="guest-warning"><span class="guest-warning-text">Войдите на сайт, чтобы участвовать в турнире</span></p>'; return; }
 if (isUserInAnyMatch(myNick)) { s.innerHTML = '<p class="joined-msg">Ты уже в турнире! Найди свою команду в сетке.</p>'; return; }
+if (!league1Loaded) { s.innerHTML = ''; return; }
+if (myNick && !league1Users.has(myNick.toLowerCase())) { s.innerHTML = ''; return; }
 if (!hasQfSpace()) { s.innerHTML = '<p class="tournament-full-msg">Турнирная таблица полностью заполнена!</p>'; return; }
 s.innerHTML = '<button class="btn-join" onclick="joinTournament()">Участвовать</button>';
 }
 window.joinTournament = function() {
 if (!isLoggedIn()) { alert('Войдите на сайт, чтобы участвовать в турнире!'); return; }
+if (myNick && !league1Users.has(myNick.toLowerCase())) { alert('Участвовать могут только игроки League 1!'); return; }
 var currentT = tournaments[currentTournamentId] || {};
 var targetMatchIds;
 if (currentT.format === '1/128') targetMatchIds = r128AllMatchIds;
