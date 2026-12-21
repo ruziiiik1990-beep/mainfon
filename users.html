@@ -144,6 +144,33 @@ body {
     margin-bottom: 8px;
     text-shadow: 0 2px 8px rgba(0, 0, 0, 0.8);
 }
+    .transfer-btn {
+    position: absolute;
+    top: 26px;
+    right: 24px;
+    z-index: 5;
+    padding: 10px 20px;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: #fff;
+    background: linear-gradient(135deg, #c0392b, #e74c3c);
+    border: 2px solid rgba(255, 255, 255, 0.25);
+    border-radius: 8px;
+    cursor: pointer;
+    font-family: inherit;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+.transfer-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 22px rgba(192, 57, 43, 0.5);
+}
+.transfer-btn:disabled {
+    opacity: 0.6;
+    cursor: wait;
+    transform: none;
+}
 
 .total-counter {
     text-align: center;
@@ -294,6 +321,7 @@ tbody tr:hover td {
 <div class="tournament-wrapper" id="tournamentWrapper">
     <div class="tournament-shine"></div>
     <div class="tournament-title">Участники турнира</div>
+    <button class="transfer-btn" id="transferBtn" style="display:none;">Трансфер</button>
     <div class="total-counter" id="totalCounter">Загрузка списка участников...</div>
 
     <div class="league-tabs" id="leagueTabs"></div>
@@ -321,9 +349,10 @@ tbody tr:hover td {
     const fbHost = ['www', 'gstatic', 'com'].join('.');
     const fbBase = `https://${fbHost}/firebasejs/${fbVer}`;
 
-    const [{ initializeApp }, { getDatabase, ref, get }] = await Promise.all([
+       const [{ initializeApp }, { getDatabase, ref, get, update }, { getAuth, onAuthStateChanged }] = await Promise.all([
         import(`${fbBase}/firebase-app.js`),
-        import(`${fbBase}/firebase-database.js`)
+        import(`${fbBase}/firebase-database.js`),
+        import(`${fbBase}/firebase-auth.js`)
     ]);
 
     const firebaseConfig = {
@@ -336,8 +365,9 @@ tbody tr:hover td {
         appId: "1:408070680295:web:77b9656094e330b803bc42"
     };
 
-    const app = initializeApp(firebaseConfig);
+        const app = initializeApp(firebaseConfig);
     const db = getDatabase(app);
+    const auth = getAuth(app);
 
     // Настройки Табрики из register.html
     const TABRIKA_TOKEN = 'tab_Em7ulgR600FSJoBjeiqAKJ1aBwrVqvGAF_E-xi2BYWywLjWgBiAlFuLZPmyhqm6d';
@@ -525,6 +555,212 @@ tbody tr:hover td {
 
 
     loadAllUsers();
+        // ================= ТРАНСФЕР =================
+    let isAdmin = false;
+
+    onAuthStateChanged(auth, async function(user) {
+        if (!user) return;
+        try {
+            const userSnap = await get(ref(db, 'users/' + user.uid));
+            if (!userSnap.exists()) return;
+            const ud = userSnap.val();
+            const myNick = ud.nick || (ud.email ? ud.email.split('@')[0] : null);
+            if (!myNick) return;
+            const adminSnap = await get(ref(db, 'playoff/adminNicks/' + myNick));
+            isAdmin = adminSnap.exists() && adminSnap.val() === true;
+            if (isAdmin) {
+                document.getElementById('transferBtn').style.display = 'block';
+            }
+        } catch (e) { /* ignore */ }
+    });
+
+    document.getElementById('transferBtn').addEventListener('click', async function() {
+        if (!isAdmin) return;
+        if (!confirm('Запустить трансфер? Чак-чаки всех лиг будут обнулены.')) return;
+        await performTransfer();
+    });
+
+    async function performTransfer() {
+        const btn = document.getElementById('transferBtn');
+        btn.disabled = true;
+        btn.textContent = 'Трансфер...';
+
+        try {
+            // 1. Свежий список пользователей
+            const [usersData, usernamesData] = await Promise.all([
+                fetchFirebaseNode('users'),
+                fetchFirebaseNode('usernames')
+            ]);
+
+            const usersMap = {};
+            const addUser = function(nick, uid, createdAt) {
+                if (!nick || !uid) return;
+                const cleanNick = String(nick).trim();
+                if (!cleanNick) return;
+                const key = cleanNick.toLowerCase();
+                if (!usersMap[key]) {
+                    usersMap[key] = { uid: uid, nick: cleanNick, createdAt: createdAt || 0 };
+                } else if (!usersMap[key].createdAt && createdAt) {
+                    usersMap[key].createdAt = createdAt;
+                }
+            };
+            if (usersData && typeof usersData === 'object') {
+                Object.keys(usersData).forEach(function(uid) {
+                    const u = usersData[uid];
+                    if (!u) return;
+                    const nick = u.nick || (u.email ? u.email.split('@')[0] : null);
+                    addUser(nick, uid, u.createdAt || u.regDate || 0);
+                });
+            }
+            if (usernamesData && typeof usernamesData === 'object') {
+                Object.keys(usernamesData).forEach(function(nick) {
+                    addUser(nick, usernamesData[nick], 0);
+                });
+            }
+
+            const freshList = Object.values(usersMap);
+            freshList.sort(function(a, b) {
+                if (a.createdAt && b.createdAt) return a.createdAt - b.createdAt;
+                if (a.createdAt) return -1;
+                if (b.createdAt) return 1;
+                return a.uid.localeCompare(b.uid);
+            });
+
+            // 2. Чак-чаки по лигам
+            const chaksByLeague = {};
+            for (let i = 1; i <= 5; i++) {
+                chaksByLeague[i] = new Set();
+                const path = i === 1 ? 'playoff/tournaments' : 'playoff/tournaments' + i;
+                try {
+                    const data = await fetchFirebaseNode(path);
+                    if (!data || typeof data !== 'object') continue;
+                    Object.keys(data).forEach(function(tid) {
+                        const t = data[tid];
+                        if (!t || !t.finalResult) return;
+                        (t.finalResult.winners || []).forEach(function(n) {
+                            if (n) chaksByLeague[i].add(String(n).toLowerCase());
+                        });
+                        (t.finalResult.runnersUp || []).forEach(function(n) {
+                            if (n) chaksByLeague[i].add(String(n).toLowerCase());
+                        });
+                    });
+                } catch (e) { /* ignore */ }
+            }
+
+            // 3. Каскад
+            const movedUids = new Set();
+            const changes = {};
+
+            // Шаг 1: Waiting ↔ L5
+            (function() {
+                const wLeague = LEAGUES[5];
+                const l5 = LEAGUES[4];
+                const waitingList = freshList.slice(wLeague.start);
+                if (waitingList.length < 200) return;
+
+                const promoters = waitingList.slice(0, 200);
+
+                const l5Users = freshList.slice(l5.start, l5.start + l5.limit);
+                const candidates = l5Users
+                    .filter(function(u) { return !movedUids.has(u.uid); })
+                    .map(function(u) {
+                        return { u: u, chakCount: chaksByLeague[5].has(u.nick.toLowerCase()) ? 1 : 0 };
+                    });
+                candidates.sort(function(a, b) {
+                    if (a.chakCount !== b.chakCount) return a.chakCount - b.chakCount;
+                    return Math.random() - 0.5;
+                });
+                const demoters = candidates.slice(0, 200).map(function(c) { return c.u; });
+
+                let maxWaiting = 0;
+                waitingList.forEach(function(u) {
+                    if ((u.createdAt || 0) > maxWaiting) maxWaiting = u.createdAt || 0;
+                });
+
+                const count = Math.min(promoters.length, demoters.length);
+                for (let i = 0; i < count; i++) {
+                    const P = promoters[i];
+                    const D = demoters[i];
+                    changes[P.uid] = D.createdAt;
+                    changes[D.uid] = maxWaiting + 1 + i;
+                    movedUids.add(P.uid);
+                    movedUids.add(D.uid);
+                }
+            })();
+
+            // Шаги 2–5: L5↔L4, L4↔L3, L3↔L2, L2↔L1
+            for (let N = 5; N >= 2; N--) {
+                const lN = LEAGUES[N - 1];
+                const lNm1 = LEAGUES[N - 2];
+
+                const lNUsers = freshList.slice(lN.start, lN.start + lN.limit);
+                const promoters = lNUsers.filter(function(u) {
+                    return !movedUids.has(u.uid) && chaksByLeague[N].has(u.nick.toLowerCase());
+                });
+                const P = promoters.length;
+                if (P === 0) continue;
+
+                const lNm1Users = freshList.slice(lNm1.start, lNm1.start + lNm1.limit);
+                const candidates = lNm1Users
+                    .filter(function(u) { return !movedUids.has(u.uid); })
+                    .map(function(u) {
+                        return { u: u, chakCount: chaksByLeague[N - 1].has(u.nick.toLowerCase()) ? 1 : 0 };
+                    });
+                candidates.sort(function(a, b) {
+                    if (a.chakCount !== b.chakCount) return a.chakCount - b.chakCount;
+                    return Math.random() - 0.5;
+                });
+                const demoters = candidates.slice(0, P).map(function(c) { return c.u; });
+
+                const count = Math.min(promoters.length, demoters.length);
+                for (let i = 0; i < count; i++) {
+                    const Pm = promoters[i];
+                    const Dm = demoters[i];
+                    changes[Pm.uid] = Dm.createdAt;
+                    changes[Dm.uid] = Pm.createdAt;
+                    movedUids.add(Pm.uid);
+                    movedUids.add(Dm.uid);
+                }
+            }
+
+            // 4. Применить изменения createdAt
+            if (Object.keys(changes).length > 0) {
+                const updates = {};
+                Object.keys(changes).forEach(function(uid) {
+                    updates['users/' + uid + '/createdAt'] = changes[uid];
+                });
+                await update(ref(db), updates);
+            }
+
+            // 5. Обнулить finalResult во всех лигах
+            const clearUpdates = {};
+            for (let i = 1; i <= 5; i++) {
+                const path = i === 1 ? 'playoff/tournaments' : 'playoff/tournaments' + i;
+                try {
+                    const data = await fetchFirebaseNode(path);
+                    if (!data || typeof data !== 'object') continue;
+                    Object.keys(data).forEach(function(tid) {
+                        const t = data[tid];
+                        if (t && t.finalResult) {
+                            clearUpdates[path + '/' + tid + '/finalResult'] = null;
+                        }
+                    });
+                } catch (e) { /* ignore */ }
+            }
+            if (Object.keys(clearUpdates).length > 0) {
+                await update(ref(db), clearUpdates);
+            }
+
+            alert('Трансфер выполнен!');
+            location.reload();
+        } catch (e) {
+            console.error(e);
+            alert('Ошибка трансфера: ' + e.message);
+        } finally {
+            btn.disabled = false;
+            btn.textContent = 'Трансфер';
+        }
+    }
 
     // Голографический перелив фона
     const wrapper = document.getElementById('tournamentWrapper');
