@@ -577,6 +577,27 @@ box-shadow: 0 0 14px rgba(205,127,50,0.25);
 color: rgba(205,127,50,0.9);
 border-left-color: rgba(205,127,50,0.35);
 }
+   .profile-league-badge {
+    display: none;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: #8B0000;
+    color: #fff;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.3px;
+    line-height: 1;
+    box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.3);
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto;
+    box-sizing: border-box;
+}
+.profile-league-badge[data-league="2"] { background: #E75480; }
+.profile-league-badge[data-league="3"] { background: #7B3FA0; }
+.profile-league-badge[data-league="4"] { background: #1a3a8a; }
+.profile-league-badge[data-league="5"] { background: #00BFFF; }
 .profile-section { padding: 20px 0; }
 .profile-section-name { font-size: 16px; font-weight: 600; margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
 .profile-section-name .material-symbols-outlined { font-size: 22px; color: #66c0f4; }
@@ -1317,6 +1338,9 @@ color: #555;
 <span id="profileRankText">#0</span>
 <span class="profile-rank-points" id="profileRankPoints"></span>
 </div>
+<div class="profile-league-badge" id="profileLeagueBadge" style="display:none;">
+<span id="profileLeagueText">L1</span>
+</div>
 </div>
 </div>
 </section>
@@ -1519,10 +1543,66 @@ if (snapshot.exists()) { const data = snapshot.val(); nick = data.nick || data.e
 document.getElementById('profile-name').textContent = nick;
 loadPlayerStats(nick);
 loadPlayerRank(nick);
+loadPlayerLeague(nick);
 });
 initAchievements(targetUid, isAdmin);
 });
 function chakChakWord(n) { var mod10 = n % 10; var mod100 = n % 100; if (mod100 >= 11 && mod100 <= 14) return 'чак-чаков'; if (mod10 === 1) return 'чак-чак'; if (mod10 >= 2 && mod10 <= 4) return 'чак-чака'; return 'чак-чаков'; }
+   async function loadPlayerLeague(nick) {
+    if (!nick) return;
+    try {
+        const [usersSnap, usernamesSnap] = await Promise.all([
+            get(ref(db, 'users')),
+            get(ref(db, 'usernames'))
+        ]);
+        const usersData = usersSnap.val() || {};
+        const usernamesData = usernamesSnap.val() || {};
+        const usersMap = {};
+        function addUser(n, uid, createdAt) {
+            if (!n || !uid) return;
+            const clean = String(n).trim();
+            if (!clean) return;
+            const key = clean.toLowerCase();
+            if (!usersMap[key]) {
+                usersMap[key] = { uid: uid, nick: clean, createdAt: createdAt || 0 };
+            } else if (!usersMap[key].createdAt && createdAt) {
+                usersMap[key].createdAt = createdAt;
+            }
+        }
+        Object.keys(usersData).forEach(function(uid) {
+            const u = usersData[uid];
+            if (!u) return;
+            const n = u.nick || (u.email ? u.email.split('@')[0] : null);
+            addUser(n, uid, u.createdAt || u.regDate || 0);
+        });
+        Object.keys(usernamesData).forEach(function(n) {
+            addUser(n, usernamesData[n], 0);
+        });
+        const list = Object.values(usersMap);
+        list.sort(function(a, b) {
+            if (a.createdAt && b.createdAt) return a.createdAt - b.createdAt;
+            if (a.createdAt) return -1;
+            if (b.createdAt) return 1;
+            return a.uid.localeCompare(b.uid);
+        });
+        const idx = list.findIndex(function(u) {
+            return u.nick.toLowerCase() === nick.toLowerCase();
+        });
+        if (idx === -1 || idx >= 9000) return;
+        let league = 1;
+        if (idx >= 7000) league = 5;
+        else if (idx >= 5200) league = 4;
+        else if (idx >= 3400) league = 3;
+        else if (idx >= 1700) league = 2;
+        const el = document.getElementById('profileLeagueBadge');
+        const textEl = document.getElementById('profileLeagueText');
+        textEl.textContent = 'L' + league;
+        el.setAttribute('data-league', league);
+        el.style.display = 'inline-flex';
+    } catch (e) {
+        console.error('Ошибка загрузки лиги:', e);
+    }
+}
 async function loadPlayerRank(nick) {
 if (!nick) return;
 try {
