@@ -636,7 +636,7 @@ color: #555;
 .magic-mirage-wrapper .footer { margin: 0 30px; padding: 20px 0 30px; }
 }
 /* ==========================================
-КАРУСЕЛЬ + ГОЛОГРАФИЧЕСКИЙ DEER
+КАРУСЕЛЬ В СТИЛЕ CINETIC + ГОЛОГРАФИЧЕСКИЙ ФОН DEER
 ========================================== */
 .film-carousel-wrapper {
 position: relative;
@@ -656,65 +656,50 @@ box-sizing: border-box;
 }
 .film-carousel-wrapper:active { cursor: grabbing; }
 /* ============================================
-ГОЛОГРАФИЧЕСКИЙ DEER — ТРИ СЛОЯ
+ГОЛОГРАФИЧЕСКИЙ ФОН DEER
+Исправлено: убран color-dodge (давал чёрный на чёрном),
+убран background-attachment: fixed (не работает на iOS)
 ============================================ */
 .film-bg {
 position: absolute;
 inset: 0;
-z-index: 0;
-overflow: hidden;
-pointer-events: none;
-display: flex;
-align-items: center;
-justify-content: center;
-background: #000;
-}
-.deer-shader {
-position: relative;
-height: 100%;
-width: auto;
-max-width: 100%;
-flex: 0 0 auto;
-overflow: hidden;
-backface-visibility: hidden;
-}
-.deer-shader > .deer-base {
-display: block;
-height: 100%;
-width: auto;
-max-width: none;
-}
-.shader-layer {
-position: absolute;
-inset: 0;
 width: 100%;
 height: 100%;
-background-position: center;
-background-size: 100% 100%;
-}
-.specular {
-mix-blend-mode: color-dodge;
-}
-.gradient-deer {
+z-index: 0;
+pointer-events: none;
+/* Градиент deer — виден напрямую, без blend modes */
 background-image: linear-gradient(
 -25deg,
-hsl(0, 0%, 0%) 30%,
-hsl(104, 26%, 83%) 45%,
-hsl(273, 22%, 25%) 65%,
-hsl(0, 0%, 0%) 70%
+hsl(0, 0%, 0%) 20%,
+hsl(104, 26%, 83%) 40%,
+hsl(273, 22%, 25%) 60%,
+hsl(0, 0%, 0%) 80%
 );
+background-size: 100% 100%;
+/* Лёгкое свечение для эффекта голограммы */
+filter: brightness(1.1) saturate(1.3);
+opacity: 0.75;
 }
-img.shader-layer.mask {
-object-fit: contain;
-mix-blend-mode: multiply;
+/* Дополнительный слой — переливающийся блик */
+.film-bg::before {
+content: '';
+position: absolute;
+inset: 0;
+background: linear-gradient(
+115deg,
+transparent 30%,
+rgba(255, 255, 255, 0.15) 45%,
+rgba(180, 120, 255, 0.25) 50%,
+rgba(120, 255, 180, 0.15) 55%,
+transparent 70%
+);
+background-size: 200% 100%;
+animation: holoShine 6s ease-in-out infinite;
+mix-blend-mode: screen;
 }
-/* Мягкое дыхание голограммы */
-.deer-shader {
-animation: deerBreath 9s ease-in-out infinite;
-}
-@keyframes deerBreath {
-0%, 100% { filter: brightness(1) saturate(1); }
-50%      { filter: brightness(1.18) saturate(1.25); }
+@keyframes holoShine {
+0%, 100% { background-position: 200% 0; }
+50% { background-position: -100% 0; }
 }
 .film-track {
 position: relative;
@@ -733,7 +718,7 @@ width: 26vw;
 min-width: 280px;
 max-width: 480px;
 aspect-ratio: 16 / 9;
-background: rgba(20, 20, 20, 0.55);
+background: rgba(20, 20, 20, 0.6);
 backdrop-filter: blur(2px);
 -webkit-backdrop-filter: blur(2px);
 padding: 8px;
@@ -775,6 +760,7 @@ overflow: hidden;
 text-overflow: ellipsis;
 z-index: 3;
 }
+/* Кнопка удаления — всегда кликабельна */
 .film-item .card-delete {
 position: absolute;
 top: 16px;
@@ -799,13 +785,17 @@ pointer-events: auto;
 padding: 0;
 font-family: inherit;
 }
-.film-item:hover .card-delete.admin-visible { display: flex; }
+.film-item:hover .card-delete.admin-visible {
+display: flex;
+}
 .film-item .card-delete:hover {
 background: #dc2626;
 transform: scale(1.15);
 box-shadow: 0 6px 20px rgba(220, 38, 38, 0.7), 0 0 0 3px rgba(220, 38, 38, 0.5);
 }
-.film-item .card-delete:active { transform: scale(0.95); }
+.film-item .card-delete:active {
+transform: scale(0.95);
+}
 @media (max-width: 768px) {
 .film-carousel-wrapper { height: 55vh; border-top-width: 10px; border-bottom-width: 10px; }
 .film-item { width: 72vw; min-width: 240px; }
@@ -815,6 +805,7 @@ box-shadow: 0 6px 20px rgba(220, 38, 38, 0.7), 0 0 0 3px rgba(220, 38, 38, 0.5);
 <body>
 <canvas id="tubes-canvas"></canvas>
 <div id="header-placeholder" class="header-wrapper"></div>
+<!-- ===== СТИКЕР 1: ЛЕВЫЙ ===== -->
 <div class="holo-sticker holo-sticker-left" id="holoStickerLeft" data-modal="mcColdzera">
 <svg version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px" viewBox="0 0 256 256" style="enable-background:new 0 0 256 256;" xml:space="preserve">
 <defs>
@@ -849,6 +840,7 @@ box-shadow: 0 6px 20px rgba(220, 38, 38, 0.7), 0 0 0 3px rgba(220, 38, 38, 0.5);
 <circle class="circle-left" cx="128" cy="128" r="120" style="fill: url(#multi-dots-left); mix-blend-mode: screen; opacity: 0.35;"/>
 </svg>
 </div>
+<!-- ===== СТИКЕР 2: ПРАВЫЙ ===== -->
 <div class="holo-sticker holo-sticker-right" id="holoStickerRight" data-modal="mcMagic">
 <svg version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px" viewBox="0 0 256 256" style="enable-background:new 0 0 256 256;" xml:space="preserve">
 <defs>
@@ -893,18 +885,12 @@ box-shadow: 0 6px 20px rgba(220, 38, 38, 0.7), 0 0 0 3px rgba(220, 38, 38, 0.5);
 </p>
 <div class="hall-divider"></div>
 </section>
+<!-- ===== КИНОЛЕНТА: БЕСКОНЕЧНАЯ КАРУСЕЛЬ ВИДЕО С ГОЛОГРАФИЧЕСКИМ ФОНОМ DEER ===== -->
 <section class="hall-stand">
 <div class="stand-label">★ Выдающиеся моменты ★</div>
 <section class="film-carousel-wrapper" id="filmCarousel">
-<!-- ГОЛОГРАФИЧЕСКИЙ DEER — ТРИ СЛОЯ -->
-<div class="film-bg">
-<div class="deer-shader">
-<img class="deer-base" src="https://assets.codepen.io/2153413/deer-base.png" alt="" width="1024">
-<div class="shader-layer specular gradient-deer">
-<img class="shader-layer mask" src="https://assets.codepen.io/2153413/deer-mask.png" alt="" width="1024">
-</div>
-</div>
-</div>
+<!-- Голографический фон DEER — занимает весь слайд -->
+<div class="film-bg"></div>
 <div class="film-track" id="filmTrack"></div>
 </section>
 <div class="hall-empty" id="hallEmpty" style="display:none;">
@@ -912,6 +898,7 @@ box-shadow: 0 6px 20px rgba(220, 38, 38, 0.7), 0 0 0 3px rgba(220, 38, 38, 0.5);
 Пока здесь пусто. Скоро появятся лучшие моменты турниров!
 </div>
 </section>
+<!-- Админ-панель -->
 <div class="admin-toggle-wrap" id="adminToggleWrap" style="display:none;">
 <button class="admin-toggle-btn" id="adminToggleBtn">
 <span class="material-symbols-outlined">add_circle</span>
@@ -944,6 +931,7 @@ box-shadow: 0 6px 20px rgba(220, 38, 38, 0.7), 0 0 0 3px rgba(220, 38, 38, 0.5);
 </div>
 </div>
 </main>
+<!-- ===== МОДАЛКА С YOUTUBE ===== -->
 <div class="mc-show" id="ytShow">
 <div class="mc-backdrop" data-yt-close></div>
 <div class="yt-window">
@@ -960,6 +948,7 @@ HALL OF FAME
 </div>
 </div>
 </div>
+<!-- ===== МОДАЛКА 1: COLDZERA ===== -->
 <div class="mc-show" id="mcColdzera">
 <div class="mc-backdrop" data-close></div>
 <div class="mc-window">
@@ -1009,6 +998,7 @@ Banan clutch
 </div>
 </div>
 </div>
+<!-- ===== МОДАЛКА 2: MAGIC ===== -->
 <div class="mc-show" id="mcMagic">
 <div class="mc-backdrop" data-close></div>
 <div class="mc-window">
@@ -1059,6 +1049,7 @@ pixel bug
 </div>
 </div>
 </div>
+<!-- Загрузка шапки -->
 <script>
 fetch('header.html')
 .then(r => r.text())
@@ -1071,9 +1062,11 @@ document.body.appendChild(script);
 })
 .catch(e => console.error('Ошибка загрузки шапки:', e));
 </script>
+<!-- Firebase -->
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+<!-- GSAP -->
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.1/dist/gsap.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.1/dist/Draggable.min.js"></script>
 <script>
@@ -1116,6 +1109,7 @@ url = url.trim();
 if (!/^https?:\/\//i.test(url)) url = 'https://' + url;
 return url;
 }
+/* ===== МОДАЛКА YOUTUBE ===== */
 var ytShow = document.getElementById('ytShow');
 var ytFrame = document.getElementById('ytFrame');
 var ytTitle = document.getElementById('ytTitle');
@@ -1140,11 +1134,13 @@ el.addEventListener('click', closeYtModal);
 document.addEventListener('keydown', function(e) {
 if (ytShow.classList.contains('open') && e.key === 'Escape') closeYtModal();
 });
+/* ===== УДАЛЕНИЕ ===== */
 function deleteEntry(id) {
 if (!isAdmin) return;
 if (!confirm('Удалить эту запись из зала славы?')) return;
 db.ref(HOF_REF + '/' + id).remove();
 }
+/* ===== АВТОРИЗАЦИЯ ===== */
 auth.onAuthStateChanged(function(user) {
 if (!user) return;
 db.ref('users/' + user.uid).once('value').then(function(snap) {
@@ -1162,6 +1158,7 @@ renderFilmItems();
 });
 });
 var lastData = null;
+/* ===== РЕНДЕР КАРУСЕЛИ ===== */
 var filmItemsEls = [];
 var filmEntries = [];
 function renderFilmItems() {
@@ -1195,6 +1192,7 @@ return;
 }
 empty.style.display = 'none';
 carousel.style.display = 'block';
+// Дублируем для бесконечной ленты
 var loop = entries.slice();
 while (loop.length < 6) loop = loop.concat(entries);
 filmEntries = loop;
@@ -1216,6 +1214,7 @@ video.muted = true; video.loop = true; video.autoplay = true;
 video.setAttribute('playsinline', '');
 fig.appendChild(video);
 }
+// Кнопка удаления для админа
 if (isAdmin && e.id) {
 var delBtn = document.createElement('button');
 delBtn.className = 'card-delete admin-visible';
@@ -1234,6 +1233,7 @@ filmItemsEls.push(fig);
 });
 resizeFilm();
 }
+/* ===== КАРУСЕЛЬ: АВТОПРОКРУТКА + DRAG ===== */
 var filmGap = 36;
 var filmItemWidth = 400;
 var filmTotalWidth = 400;
@@ -1255,6 +1255,7 @@ var wrapper = document.getElementById('filmCarousel');
 var track = document.getElementById('filmTrack');
 if (!wrapper || !track) return;
 window.addEventListener('resize', resizeFilm);
+// Замедление при наведении
 wrapper.addEventListener('mouseenter', function() {
 if (filmIsDragging) return;
 gsap.to({ val: filmCurrentSpeed }, { val: filmBaseSpeed * 0.25, duration: 0.6, onUpdate: function() { filmCurrentSpeed = this.targets()[0].val; } });
@@ -1263,6 +1264,7 @@ wrapper.addEventListener('mouseleave', function() {
 if (filmIsDragging) return;
 gsap.to({ val: filmCurrentSpeed }, { val: filmBaseSpeed, duration: 0.6, onUpdate: function() { filmCurrentSpeed = this.targets()[0].val; } });
 });
+/* ПРЯМОЙ ОБРАБОТЧИК КЛИКА ПО КРЕСТИКУ УДАЛЕНИЯ */
 track.addEventListener('pointerdown', function(e) {
 var delBtn = e.target.closest('.card-delete');
 if (!delBtn) return;
@@ -1285,6 +1287,7 @@ if (id && isAdmin) {
 deleteEntry(id);
 }
 }, true);
+/* Drag через pointer events */
 wrapper.addEventListener('pointerdown', function(e) {
 if (e.target.closest('.card-delete')) return;
 filmIsDragging = true;
@@ -1309,6 +1312,7 @@ openYtModal(item._entry);
 }
 }
 });
+// Анимация движения
 gsap.ticker.add(function() {
 if (!filmItemsEls.length) return;
 if (!filmIsDragging) filmProgress -= filmCurrentSpeed;
@@ -1329,10 +1333,12 @@ resizeFilm();
 document.addEventListener('DOMContentLoaded', function() {
 initFilmCarousel();
 });
+/* ===== FIREBASE LISTENER ===== */
 db.ref(HOF_REF).on('value', function(snap) {
 lastData = snap.val();
 renderFilmItems();
 });
+/* ===== АДМИН-ПАНЕЛЬ ===== */
 document.getElementById('adminToggleBtn').addEventListener('click', function() {
 var p = document.getElementById('adminPanel');
 p.style.display = (p.style.display === 'none' || !p.style.display) ? 'block' : 'none';
@@ -1372,6 +1378,7 @@ alert('Ошибка сохранения: ' + err.message);
 });
 })();
 </script>
+<!-- Трубки-радуга -->
 <script type="module">
 import TubesCursor from "https://cdn.jsdelivr.net/npm/threejs-components@0.0.19/build/cursors/tubes1.min.js";
 const canvas = document.getElementById('tubes-canvas');
@@ -1409,6 +1416,7 @@ img.onload = syncBgHeight;
 window.addEventListener('resize', syncBgHeight);
 })();
 </script>
+<!-- Испарение стикеров -->
 <script>
 (function() {
 'use strict';
