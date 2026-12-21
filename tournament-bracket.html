@@ -1436,7 +1436,6 @@ if (!confirm('Удалить этот турнир полностью? Все д
 db.ref('playoff/tournaments/' + currentTournamentId).remove().then(function() {
 currentTournamentId = null;
 allMatches = {};
-loadLeague1Users();
 loadTournaments(function(sorted) {
 if (sorted.length > 0) {
 populateTournamentSelect(sorted[0].id);
@@ -2701,6 +2700,7 @@ else { statusEl.style.color = "#27ae60"; statusEl.textContent = "Успешно 
 })
 .catch(function(err) { statusEl.style.color = "#ff6b6b"; statusEl.textContent = "Ошибка дешифровки: " + err.message; });
 }
+loadLeague1Users();
 loadTournaments(function(sorted) {
 if (sorted.length > 0) {
 currentTournamentId = sorted[0].id;
