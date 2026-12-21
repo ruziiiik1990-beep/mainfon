@@ -628,6 +628,15 @@ html, body {
 .league-tab[data-league="3"] .league-badge {
     background: #7B3FA0;
 }
+    /* Тёмно-синий значок для League 4 */
+.league-tab[data-league="4"] .league-badge {
+    background: #1a3a8a;
+}
+
+/* Голубой значок для League 5 */
+.league-tab[data-league="5"] .league-badge {
+    background: #00BFFF;
+}
 
 .league-pane {
     display: none;
@@ -698,6 +707,14 @@ html, body {
          <button class="league-tab" data-league="3" style="display:none;">
             <span class="league-badge">L3</span>
             League 3
+        </button>
+                <button class="league-tab" data-league="4" style="display:none;">
+            <span class="league-badge">L4</span>
+            League 4
+        </button>
+        <button class="league-tab" data-league="5" style="display:none;">
+            <span class="league-badge">L5</span>
+            League 5
         </button>
     </div>
 
@@ -778,6 +795,57 @@ html, body {
         </div>
         <div class="rating-note">Победитель финала +2 чак-чака &middot; Финалист +1 чак-чак</div>
         <button class="btn-reset" id="btnReset3">Сбросить чак-чаки</button>
+    </div>
+        <!-- League 4 -->
+    <div class="league-pane" data-league="4">
+        <div class="rating-scroll">
+            <div class="rating-table-wrapper">
+                <table class="rating-table">
+                    <thead>
+                        <tr>
+                            <th class="pos-cell"><span class="cell-content">#</span></th>
+                            <th><span class="cell-content">Игрок</span></th>
+                            <th class="champ-cell"><span class="cell-content">Чемпион</span></th>
+                            <th class="finalist-cell"><span class="cell-content">Финалист</span></th>
+                            <th class="points-cell"><span class="cell-content">Чак-чак</span></th>
+                        </tr>
+                    </thead>
+                    <tbody id="ratingBody4">
+                        <tr>
+                            <td colspan="5" class="rating-empty">Итоги появятся после финала</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="rating-note">Победитель финала +2 чак-чака &middot; Финалист +1 чак-чак</div>
+        <button class="btn-reset" id="btnReset4">Сбросить чак-чаки</button>
+    </div>
+
+    <!-- League 5 -->
+    <div class="league-pane" data-league="5">
+        <div class="rating-scroll">
+            <div class="rating-table-wrapper">
+                <table class="rating-table">
+                    <thead>
+                        <tr>
+                            <th class="pos-cell"><span class="cell-content">#</span></th>
+                            <th><span class="cell-content">Игрок</span></th>
+                            <th class="champ-cell"><span class="cell-content">Чемпион</span></th>
+                            <th class="finalist-cell"><span class="cell-content">Финалист</span></th>
+                            <th class="points-cell"><span class="cell-content">Чак-чак</span></th>
+                        </tr>
+                    </thead>
+                    <tbody id="ratingBody5">
+                        <tr>
+                            <td colspan="5" class="rating-empty">Итоги появятся после финала</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="rating-note">Победитель финала +2 чак-чака &middot; Финалист +1 чак-чак</div>
+        <button class="btn-reset" id="btnReset5">Сбросить чак-чаки</button>
     </div>
 </div>
 
@@ -1097,18 +1165,24 @@ db.ref('usernames').on('value', function(snap) {
                     document.getElementById('btnReset1').classList.add('visible');
                     document.getElementById('btnReset2').classList.add('visible');
                     document.getElementById('btnReset3').classList.add('visible');
+                    document.getElementById('btnReset4').classList.add('visible');
+                    document.getElementById('btnReset5').classList.add('visible');
                 }
                 updateLeagueVisibility();
             });
         });
     });
 
-      loadAndRender('playoff/tournaments',  'ratingBody1');
+          loadAndRender('playoff/tournaments',  'ratingBody1');
     loadAndRender('playoff/tournaments2', 'ratingBody2');
     loadAndRender('playoff/tournaments3', 'ratingBody3');
+    loadAndRender('playoff/tournaments4', 'ratingBody4');
+    loadAndRender('playoff/tournaments5', 'ratingBody5');
     setupReset('btnReset1', 'playoff/tournaments');
     setupReset('btnReset2', 'playoff/tournaments2');
     setupReset('btnReset3', 'playoff/tournaments3');
+    setupReset('btnReset4', 'playoff/tournaments4');
+    setupReset('btnReset5', 'playoff/tournaments5');
 })();
 </script>
 
