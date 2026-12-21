@@ -626,6 +626,78 @@ html, body {
 .league-pane.active {
     display: block;
 }
+    /* ================= ВКЛАДКИ ЛИГ ================= */
+.league-tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 14px;
+    justify-content: flex-start;
+    position: relative;
+    z-index: 2;
+}
+
+.league-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 16px 6px 6px;
+    background: rgba(10, 42, 107, 0.55);
+    border: 1px solid rgba(74, 158, 255, 0.45);
+    border-radius: 50px;
+    color: rgba(255, 255, 255, 0.75);
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.league-tab:hover {
+    color: #fff;
+    border-color: rgba(74, 158, 255, 0.8);
+    background: rgba(10, 42, 107, 0.8);
+}
+
+.league-tab.active {
+    color: #fff;
+    border-color: #4a9eff;
+    background: rgba(74, 158, 255, 0.25);
+    box-shadow: 0 0 12px rgba(74, 158, 255, 0.35);
+}
+
+.league-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: #8B0000; /* тёмно-красный — League 1 */
+    color: #fff;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.3px;
+    line-height: 1;
+    box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.3);
+    flex-shrink: 0;
+}
+
+/* Розовый значок для League 2 */
+.league-tab[data-league="2"] .league-badge {
+    background: #E75480;
+}
+
+.league-pane {
+    display: none;
+    position: relative;
+    z-index: 1;
+}
+
+.league-pane.active {
+    display: block;
+}
 </style>
 </head>
 <body>
@@ -679,9 +751,13 @@ html, body {
             <span class="league-badge">L1</span>
             League 1
         </button>
+        <button class="league-tab" data-league="2">
+            <span class="league-badge">L2</span>
+            League 2
+        </button>
     </div>
 
-    <!-- Содержимое League 1 -->
+    <!-- League 1 -->
     <div class="league-pane active" data-league="1">
         <div class="rating-scroll">
             <div class="rating-table-wrapper">
@@ -695,7 +771,7 @@ html, body {
                             <th class="points-cell"><span class="cell-content">Чак-чак</span></th>
                         </tr>
                     </thead>
-                    <tbody id="ratingBody">
+                    <tbody id="ratingBody1">
                         <tr>
                             <td colspan="5" class="rating-empty">Итоги появятся после финала</td>
                         </tr>
@@ -704,7 +780,33 @@ html, body {
             </div>
         </div>
         <div class="rating-note">Победитель финала +2 чак-чака &middot; Финалист +1 чак-чак</div>
-        <button class="btn-reset" id="btnReset">Сбросить чак-чаки</button>
+        <button class="btn-reset" id="btnReset1">Сбросить чак-чаки</button>
+    </div>
+
+    <!-- League 2 -->
+    <div class="league-pane" data-league="2">
+        <div class="rating-scroll">
+            <div class="rating-table-wrapper">
+                <table class="rating-table">
+                    <thead>
+                        <tr>
+                            <th class="pos-cell"><span class="cell-content">#</span></th>
+                            <th><span class="cell-content">Игрок</span></th>
+                            <th class="champ-cell"><span class="cell-content">Чемпион</span></th>
+                            <th class="finalist-cell"><span class="cell-content">Финалист</span></th>
+                            <th class="points-cell"><span class="cell-content">Чак-чак</span></th>
+                        </tr>
+                    </thead>
+                    <tbody id="ratingBody2">
+                        <tr>
+                            <td colspan="5" class="rating-empty">Итоги появятся после финала</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="rating-note">Победитель финала +2 чак-чака &middot; Финалист +1 чак-чак</div>
+        <button class="btn-reset" id="btnReset2">Сбросить чак-чаки</button>
     </div>
 </div>
 
@@ -806,6 +908,7 @@ fetch('header.html')
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
 <script>
+<script>
 (function() {
     var firebaseConfig = {
         apiKey: "AIzaSyDQMXKc1q4SQYIKlhqzPmB9-h0rCV90Itk",
@@ -827,24 +930,8 @@ fetch('header.html')
         return String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
     }
 
-    auth.onAuthStateChanged(function(user) {
-        if (!user) return;
-        db.ref('users/' + user.uid).once('value').then(function(snap) {
-            if (!snap.exists()) return;
-            var ud = snap.val();
-            var myNick = ud.nick || (ud.email ? ud.email.split('@')[0] : null);
-            if (!myNick) return;
-            db.ref('playoff/adminNicks/' + myNick).once('value').then(function(adminSnap) {
-                isAdmin = adminSnap.exists() && adminSnap.val() === true;
-                if (isAdmin) {
-                    document.getElementById('btnReset').classList.add('visible');
-                }
-            });
-        });
-    });
-
-    function renderRating(allResults) {
-        var body = document.getElementById('ratingBody');
+    function renderRating(tbodyId, allResults) {
+        var body = document.getElementById(tbodyId);
         var stats = {};
         allResults.forEach(function(finalResult) {
             if (!finalResult) return;
@@ -887,10 +974,10 @@ fetch('header.html')
             if (pos === 1) { posClass = nameClass = champClass = finalistClass = ' first'; }
             else if (pos === 2) { posClass = nameClass = champClass = finalistClass = ' second'; }
             else if (pos === 3) { posClass = nameClass = champClass = finalistClass = ' third'; }
-            
+
             var pointsClass = (row.points === 0) ? ' zero' : '';
             var logoHtml = (row.points > 0) ? (' <img src="' + LOGO_URL + '" class="points-logo" alt="Чак-чак">') : '';
-            
+
             html += '<tr>'
                 + '<td class="pos-cell"><span class="cell-content">' + pos + '</span></td>'
                 + '<td><span class="cell-content"><span class="name-cell' + nameClass + '"><a href="profile.html?nick=' + encodeURIComponent(row.nick) + '" target="_top">' + escapeHtml(row.nick) + '</a></span></span></td>'
@@ -902,8 +989,8 @@ fetch('header.html')
         body.innerHTML = html;
     }
 
-    function loadAndRender() {
-        db.ref('playoff/tournaments').on('value', function(snap) {
+    function loadAndRender(dataPath, tbodyId) {
+        db.ref(dataPath).on('value', function(snap) {
             var tournaments = snap.val() || {};
             var allResults = [];
             Object.keys(tournaments).forEach(function(tid) {
@@ -911,32 +998,54 @@ fetch('header.html')
                     allResults.push(tournaments[tid].finalResult);
                 }
             });
-            renderRating(allResults);
+            renderRating(tbodyId, allResults);
         });
     }
 
-    document.getElementById('btnReset').addEventListener('click', function() {
-        if (!isAdmin) return;
-        if (!confirm('Сбросить чак-чаки? Результаты всех финалов будут удалены.')) return;
-        db.ref('playoff/tournaments').once('value').then(function(snap) {
-            var tournaments = snap.val() || {};
-            var updates = {};
-            Object.keys(tournaments).forEach(function(tid) {
-                if (tournaments[tid] && tournaments[tid].finalResult) {
-                    updates['playoff/tournaments/' + tid + '/finalResult'] = null;
+    function setupReset(btnId, dataPath) {
+        document.getElementById(btnId).addEventListener('click', function() {
+            if (!isAdmin) return;
+            if (!confirm('Сбросить чак-чаки? Результаты всех финалов будут удалены.')) return;
+            db.ref(dataPath).once('value').then(function(snap) {
+                var tournaments = snap.val() || {};
+                var updates = {};
+                Object.keys(tournaments).forEach(function(tid) {
+                    if (tournaments[tid] && tournaments[tid].finalResult) {
+                        updates[dataPath + '/' + tid + '/finalResult'] = null;
+                    }
+                });
+                if (Object.keys(updates).length > 0) {
+                    db.ref().update(updates).then(function() {
+                        alert('Чак-чаки сброшены!');
+                    });
+                } else {
+                    alert('Нет результатов для сброса.');
                 }
             });
-            if (Object.keys(updates).length > 0) {
-                db.ref().update(updates).then(function() {
-                    alert('Чак-чаки сброшены!');
-                });
-            } else {
-                alert('Нет результатов для сброса.');
-            }
+        });
+    }
+
+    auth.onAuthStateChanged(function(user) {
+        if (!user) return;
+        db.ref('users/' + user.uid).once('value').then(function(snap) {
+            if (!snap.exists()) return;
+            var ud = snap.val();
+            var myNick = ud.nick || (ud.email ? ud.email.split('@')[0] : null);
+            if (!myNick) return;
+            db.ref('playoff/adminNicks/' + myNick).once('value').then(function(adminSnap) {
+                isAdmin = adminSnap.exists() && adminSnap.val() === true;
+                if (isAdmin) {
+                    document.getElementById('btnReset1').classList.add('visible');
+                    document.getElementById('btnReset2').classList.add('visible');
+                }
+            });
         });
     });
 
-    loadAndRender();
+    loadAndRender('playoff/tournaments',  'ratingBody1');
+    loadAndRender('playoff/tournaments2', 'ratingBody2');
+    setupReset('btnReset1', 'playoff/tournaments');
+    setupReset('btnReset2', 'playoff/tournaments2');
 })();
 </script>
 
@@ -1094,6 +1203,22 @@ fetch('header.html')
     document.addEventListener('keydown', function(e) {
         if (!show.classList.contains('open')) return;
         if (e.key === 'Escape') closeShow();
+    });
+})();
+</script>
+    <script>
+(function() {
+    'use strict';
+    document.querySelectorAll('.league-tab').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+            var league = btn.dataset.league;
+            document.querySelectorAll('.league-tab').forEach(function(b) {
+                b.classList.toggle('active', b.dataset.league === league);
+            });
+            document.querySelectorAll('.league-pane').forEach(function(p) {
+                p.classList.toggle('active', p.dataset.league === league);
+            });
+        });
     });
 })();
 </script>
