@@ -533,25 +533,15 @@ fetch('header.html')
 <!-- Подставляем uid в iframe турнирной сетки -->
 
 <script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
-import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
-import { initializeAppCheck, ReCaptchaEnterpriseProvider } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app-check.js";
+import { auth } from "./firebase-config.js";
+import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 
-const firebaseConfig = {
-    apiKey: "AIzaSyDQMXKc1q4SQYIKlhqzPmB9-h0rCV90Itk",
-    authDomain: "https://firebaseapp.com",
-    projectId: "ak4ak-8be45",
-    storageBucket: "https://appspot.com",
-    messagingSenderId: "408070680295",
-    appId: "1:408070680295:web:77b9656094e330b803bc42"
-};
 
-const app = initializeApp(firebaseConfig);
-initializeAppCheck(app, {
-    provider: new ReCaptchaEnterpriseProvider('6Lez3U0uAAAAAKZ6F5M7002GZ5dtyybLhDY_6DzE'),
-    isTokenAutoRefreshEnabled: true
-});
-const auth = getAuth(app);
+
+
+
+
+
 
 onAuthStateChanged(auth, (user) => {
     if (user) {
