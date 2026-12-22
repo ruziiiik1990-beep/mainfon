@@ -1,10 +1,17 @@
 // auth.js
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+// auth.js
+import { initializeApp } from "https://gstatic.com";
+import { initializeAppCheck, ReCaptchaEnterpriseProvider } from "https://gstatic.com";
+import { getAuth, onAuthStateChanged, signOut } from "https://gstatic.com";
 import { firebaseConfig } from "./firebase-config.js";
 
 const app = initializeApp(firebaseConfig);
+initializeAppCheck(app, {
+    provider: new ReCaptchaEnterpriseProvider('6Lez3U0uAAAAAKZ6F5M7002GZ5dtyybLhDY_6DzE'),
+    isTokenAutoRefreshEnabled: true
+});
 const auth = getAuth(app);
+
 
 function updateButtons(user) {
     const guest = document.getElementById('guest-buttons');
