@@ -1088,13 +1088,14 @@ storageBucket: "ak4ak-8be45.appspot.com",
 messagingSenderId: "408070680295",
 appId: "1:408070680295:web:77b9656094e330b803bc42"
 };
-firebase.initializeApp(firebaseConfig);
-   firebase.appCheck().activate(
+var hallApp = firebase.initializeApp(firebaseConfig, 'hallApp');
+firebase.appCheck(hallApp).activate(
   new firebase.appCheck.ReCaptchaEnterpriseProvider('6Lez3U0uAAAAAKZ6F5M7002GZ5dtyybLhDY_6DzE'),
   true
 );
-var db = firebase.database();
-var auth = firebase.auth();
+var db = firebase.database(hallApp);
+var auth = firebase.auth(hallApp);
+
 var isAdmin = false;
 var HOF_REF = 'hallOfFame';
 function escapeHtml(t) {
