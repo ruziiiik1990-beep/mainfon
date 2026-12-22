@@ -1,8 +1,8 @@
 // auth.js
 // auth.js
-import { initializeApp } from "https://gstatic.com";
-import { initializeAppCheck, ReCaptchaEnterpriseProvider } from "https://gstatic.com";
-import { getAuth, onAuthStateChanged, signOut } from "https://gstatic.com";
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+    import { getAuth, signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+    import { initializeAppCheck, ReCaptchaEnterpriseProvider } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app-check.js";
 import { firebaseConfig } from "./firebase-config.js";
 
 const app = initializeApp(firebaseConfig);
