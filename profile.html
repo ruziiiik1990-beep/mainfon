@@ -124,6 +124,18 @@ width: 100% !important;
 height: auto !important;
 display: block;
 }
+   /* Обрезаем градиент и бегающий блик строго по силуэту Dragonfly */
+.dragonfly-side .shader .shader-layer,
+.dragonfly-side .shader::after {
+-webkit-mask-image: url('stiker/dragonfly-base.png');
+mask-image: url('stiker/dragonfly-base.png');
+-webkit-mask-size: contain;
+mask-size: contain;
+-webkit-mask-repeat: no-repeat;
+mask-repeat: no-repeat;
+-webkit-mask-position: center;
+mask-position: center;
+}
 /* Dragonfly — повёрнута на 45 градусов вправо */
 .dragonfly-tilt {
 transform: rotate(45deg);
@@ -157,6 +169,18 @@ border-radius: 8px;
 width: 100% !important;
 height: auto !important;
 display: block;
+}
+   /* Обрезаем градиент и бегающий блик строго по силуэту Mandala */
+.mandala-side .shader .shader-layer,
+.mandala-side .shader::after {
+-webkit-mask-image: url('stiker/mandala-base.png');
+mask-image: url('stiker/mandala-base.png');
+-webkit-mask-size: contain;
+mask-size: contain;
+-webkit-mask-repeat: no-repeat;
+mask-repeat: no-repeat;
+-webkit-mask-position: center;
+mask-position: center;
 }
 /* Точные стили шейдера из исходника */
 .shader {
@@ -1562,7 +1586,7 @@ scheduleGlint();
 };
 scheduleGlint();
 });
-console.log('✦ Блёстки применены к Dragonfly и Mandala.');
+console.log('✦ Блёстки применены к Turtle, Dragonfly и Mandala.');
 })();
 </script>
 <script>
