@@ -109,8 +109,10 @@
     </div>
 
 <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-    import { getAuth, signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+        import { initializeApp } from "https://gstatic.com";
+    import { getAuth, signInWithEmailAndPassword } from "https://gstatic.com";
+    import { initializeAppCheck, ReCaptchaEnterpriseProvider } from "https://gstatic.com";
+
 
     const firebaseConfig = {
         apiKey: "AIzaSyDQMXKc1q4SQYIKlhqzPmB9-h0rCV90Itk",
@@ -122,8 +124,13 @@
         appId: "1:408070680295:web:77b9656094e330b803bc42"
     };
 
-    const app = initializeApp(firebaseConfig);
+      const app = initializeApp(firebaseConfig);
+    initializeAppCheck(app, {
+        provider: new ReCaptchaEnterpriseProvider('6Lez3U0uAAAAAKZ6F5M7002GZ5dtyybLhDY_6DzE'),
+        isTokenAutoRefreshEnabled: true
+    });
     const auth = getAuth(app);
+
 
     document.getElementById('login-form').addEventListener('submit', (e) => {
         e.preventDefault();
