@@ -487,17 +487,15 @@ tbody tr:hover td {
             `${league.name} · Участников: ${filledCount} из ${league.limit} (Места ${league.start + 1} — ${endNum})`;
     }
 
-        const DB_URL = "https://ak4ak-8be45-default-rtdb.europe-west1." + ['firebasedatabase', 'app'].join('.');
-
-    async function fetchFirebaseNode(path) {
+           async function fetchFirebaseNode(path) {
         try {
-            const res = await fetch(`${DB_URL}/${path}.json`);
-            if (!res.ok) return null;
-            return await res.json();
+            const snap = await get(ref(db, path));
+            return snap.exists() ? snap.val() : null;
         } catch (e) {
             return null;
         }
     }
+
 
        async function loadAllUsers() {
         try {
