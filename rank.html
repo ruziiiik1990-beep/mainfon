@@ -946,6 +946,7 @@ fetch('header.html')
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-check-compat.js"></script>
 
 <script>
 (function() {
@@ -959,6 +960,10 @@ fetch('header.html')
         appId: "1:408070680295:web:77b9656094e330b803bc42"
     };
     firebase.initializeApp(firebaseConfig);
+     firebase.appCheck().activate(
+  new firebase.appCheck.ReCaptchaEnterpriseProvider('6Lez3U0uAAAAAKZ6F5M7002GZ5dtyybLhDY_6DzE'),
+  true
+);
     var db = firebase.database();
     var auth = firebase.auth();
     var LOGO_URL = 'png/logo1.jpg';
