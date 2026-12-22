@@ -1,6 +1,6 @@
 // auth.js
 
-    import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+    import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
     import { auth } from "./firebase-config.js";
 
 function updateButtons(user) {
