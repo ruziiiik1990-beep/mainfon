@@ -14,5 +14,10 @@ export const firebaseConfig = {
 };
 
 export const app = initializeApp(firebaseConfig);
+export const appCheck = initializeAppCheck(app, {
+    provider: new ReCaptchaEnterpriseProvider('6Lez3U0uAAAAAKZ6F5M7002GZ5dtyybLhDY_6DzE'),
+    isTokenAutoRefreshEnabled: true
+});
+
 export const auth = getAuth(app);
 export const db = getDatabase(app);
