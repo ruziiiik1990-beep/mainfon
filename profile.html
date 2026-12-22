@@ -82,6 +82,18 @@ width: 100% !important;
 height: auto !important;
 display: block;
 }
+   /* Обрезаем градиент и бегающий блик строго по силуэту черепашки */
+.turtle-side .shader .shader-layer,
+.turtle-side .shader::after {
+-webkit-mask-image: url('stiker/turtle-base.png');
+mask-image: url('stiker/turtle-base.png');
+-webkit-mask-size: contain;
+mask-size: contain;
+-webkit-mask-repeat: no-repeat;
+mask-repeat: no-repeat;
+-webkit-mask-position: center;
+mask-position: center;
+}
 /* ====== ГОЛО-КАРТИНКИ: DRAGONFLY (в таблице профиля) / MANDALA (в углу достижений) ====== */
 .dragonfly-side {
 position: absolute;
@@ -244,7 +256,7 @@ hsl(160, 80%, 30%) 100%
 );
 }
 @media (max-width: 768px) {
-.dragonfly-side, .mandala-side {
+.turtle-side, .dragonfly-side, .mandala-side {
 position: static;
 transform: none;
 width: auto;
