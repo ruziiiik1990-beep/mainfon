@@ -959,13 +959,15 @@ fetch('header.html')
         messagingSenderId: "408070680295",
         appId: "1:408070680295:web:77b9656094e330b803bc42"
     };
-     if (!firebase.apps.length) {
+         if (!firebase.apps.length) {
         firebase.initializeApp(firebaseConfig);
     }
-    firebase.appCheck().activate(
-        new firebase.appCheck.ReCaptchaEnterpriseProvider('6Lez3U0uAAAAAKZ6F5M7002GZ5dtyybLhDY_6DzE'),
-        true
-    );
+    if (!document.getElementById('fire_app_check_[DEFAULT]')) {
+        firebase.appCheck().activate(
+            new firebase.appCheck.ReCaptchaEnterpriseProvider('6Lez3U0uAAAAAKZ6F5M7002GZ5dtyybLhDY_6DzE'),
+            true
+        );
+    }
     var db = firebase.database();
     var auth = firebase.auth();
 
