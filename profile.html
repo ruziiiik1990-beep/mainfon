@@ -1512,9 +1512,10 @@ document.body.appendChild(script);
 });
 </script>
 <script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
-import { getDatabase, ref, get, onValue, push, set, remove } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+import { initializeApp } from "https://gstatic.com";
+import { getAuth, onAuthStateChanged } from "https://gstatic.com";
+import { getDatabase, ref, get, onValue, push, set, remove } from "https://gstatic.com";
+import { initializeAppCheck, ReCaptchaEnterpriseProvider } from "https://gstatic.com";
 const firebaseConfig = {
 apiKey: "AIzaSyDQMXKc1q4SQYIKlhqzPmB9-h0rCV90Itk",
 authDomain: "ak4ak-8be45.firebaseapp.com",
@@ -1525,6 +1526,10 @@ messagingSenderId: "408070680295",
 appId: "1:408070680295:web:77b9656094e330b803bc42"
 };
 const app = initializeApp(firebaseConfig);
+initializeAppCheck(app, {
+    provider: new ReCaptchaEnterpriseProvider('6Lez3U0uAAAAAKZ6F5M7002GZ5dtyybLhDY_6DzE'),
+    isTokenAutoRefreshEnabled: true
+});
 const auth = getAuth(app);
 const db = getDatabase(app);
 var currentUid = null;
