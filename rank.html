@@ -943,125 +943,103 @@ fetch('header.html')
 .catch(error => console.error('Ошибка загрузки шапки:', error));
 </script>
 
-<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-check-compat.js"></script>
 
-<script>
-(function() {
-    var firebaseConfig = {
-        apiKey: "AIzaSyDQMXKc1q4SQYIKlhqzPmB9-h0rCV90Itk",
-        authDomain: "ak4ak-8be45.firebaseapp.com",
-        databaseURL: "https://ak4ak-8be45-default-rtdb.europe-west1.firebasedatabase.app",
-        projectId: "ak4ak-8be45",
-        storageBucket: "ak4ak-8be45.appspot.com",
-        messagingSenderId: "408070680295",
-        appId: "1:408070680295:web:77b9656094e330b803bc42"
-    };
-         if (!firebase.apps.length) {
-        firebase.initializeApp(firebaseConfig);
-    }
-    if (!document.getElementById('fire_app_check_[DEFAULT]')) {
-        firebase.appCheck().activate(
-            new firebase.appCheck.ReCaptchaEnterpriseProvider('6Lez3U0uAAAAAKZ6F5M7002GZ5dtyybLhDY_6DzE'),
-            true
-        );
-    }
-    var db = firebase.database();
-    var auth = firebase.auth();
 
+<script type="module">
+import { auth, db } from "./firebase-config.js";
+import { onAuthStateChanged } from "https://gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+import { ref, onValue, get, update } from "https://gstatic.com/firebasejs/10.12.0/firebase-database.js";
 
     var LOGO_URL = 'png/logo1.jpg';
     var isAdmin = false;
     var LEAGUES = [
-    { id: 1, name: 'League 1', start: 0,    limit: 1700 },
-    { id: 2, name: 'League 2', start: 1700, limit: 1700 },
-    { id: 3, name: 'League 3', start: 3400, limit: 1800 },
-    { id: 4, name: 'League 4', start: 5200, limit: 1800 },
-    { id: 5, name: 'League 5', start: 7000, limit: 2000 }
-];
+        { id: 1, name: 'League 1', start: 0,    limit: 1700 },
+        { id: 2, name: 'League 2', start: 1700, limit: 1700 },
+        { id: 3, name: 'League 3', start: 3400, limit: 1800 },
+        { id: 4, name: 'League 4', start: 5200, limit: 1800 },
+        { id: 5, name: 'League 5', start: 7000, limit: 2000 }
+    ];
 
-var totalUsers = 0;
+    var totalUsers = 0;
 
-function getLeagueThreshold(id) {
-    var sum = 0;
-    for (var i = 0; i < LEAGUES.length; i++) {
-        if (LEAGUES[i].id >= id) break;
-        sum += LEAGUES[i].limit;
+    function getLeagueThreshold(id) {
+        var sum = 0;
+        for (var i = 0; i < LEAGUES.length; i++) {
+            if (LEAGUES[i].id >= id) break;
+            sum += LEAGUES[i].limit;
+        }
+        return sum;
     }
-    return sum;
-}
 
-function updateLeagueVisibility() {
-    for (var i = 0; i < LEAGUES.length; i++) {
-        var league = LEAGUES[i];
-        if (league.id < 2) continue;
+    function updateLeagueVisibility() {
+        for (var i = 0; i < LEAGUES.length; i++) {
+            var league = LEAGUES[i];
+            if (league.id < 2) continue;
 
-        var tab = document.querySelector('.league-tab[data-league="' + league.id + '"]');
-        if (!tab) continue;
+            var tab = document.querySelector('.league-tab[data-league="' + league.id + '"]');
+            if (!tab) continue;
 
-        var threshold = getLeagueThreshold(league.id);
-        var show = isAdmin || totalUsers >= threshold;
+            var threshold = getLeagueThreshold(league.id);
+            var show = isAdmin || totalUsers >= threshold;
 
-        if (show) {
-            tab.style.display = '';
-        } else {
-            tab.style.display = 'none';
-            if (tab.classList.contains('active')) {
-                document.querySelectorAll('.league-tab').forEach(function(b) {
-                    b.classList.toggle('active', b.dataset.league === '1');
-                });
-                document.querySelectorAll('.league-pane').forEach(function(p) {
-                    p.classList.toggle('active', p.dataset.league === '1');
-                });
+            if (show) {
+                tab.style.display = '';
+            } else {
+                tab.style.display = 'none';
+                if (tab.classList.contains('active')) {
+                    document.querySelectorAll('.league-tab').forEach(function(b) {
+                        b.classList.toggle('active', b.dataset.league === '1');
+                    });
+                    document.querySelectorAll('.league-pane').forEach(function(p) {
+                        p.classList.toggle('active', p.dataset.league === '1');
+                    });
+                }
             }
         }
     }
-}
 
-var fbUsers = null;
-var fbUsernames = null;
+    var fbUsers = null;
+    var fbUsernames = null;
 
-function rebuildUserCount() {
-    var usersMap = {};
+    function rebuildUserCount() {
+        var usersMap = {};
 
-    if (fbUsers && typeof fbUsers === 'object') {
-        Object.keys(fbUsers).forEach(function(uid) {
-            var u = fbUsers[uid];
-            if (!u) return;
-            var nick = u.nick || (u.email ? u.email.split('@')[0] : null);
-            if (!nick) return;
-            var clean = String(nick).trim();
-            if (!clean) return;
-            usersMap[clean.toLowerCase()] = uid;
-        });
+        if (fbUsers && typeof fbUsers === 'object') {
+            Object.keys(fbUsers).forEach(function(uid) {
+                var u = fbUsers[uid];
+                if (!u) return;
+                var nick = u.nick || (u.email ? u.email.split('@')[0] : null);
+                if (!nick) return;
+                var clean = String(nick).trim();
+                if (!clean) return;
+                usersMap[clean.toLowerCase()] = uid;
+            });
+        }
+
+        if (fbUsernames && typeof fbUsernames === 'object') {
+            Object.keys(fbUsernames).forEach(function(nick) {
+                var uid = fbUsernames[nick];
+                if (!uid) return;
+                var clean = String(nick).trim();
+                if (!clean) return;
+                var key = clean.toLowerCase();
+                if (!usersMap[key]) usersMap[key] = uid;
+            });
+        }
+
+        totalUsers = Object.keys(usersMap).length;
+        updateLeagueVisibility();
     }
 
-    if (fbUsernames && typeof fbUsernames === 'object') {
-        Object.keys(fbUsernames).forEach(function(nick) {
-            var uid = fbUsernames[nick];
-            if (!uid) return;
-            var clean = String(nick).trim();
-            if (!clean) return;
-            var key = clean.toLowerCase();
-            if (!usersMap[key]) usersMap[key] = uid;
-        });
-    }
+    onValue(ref(db, 'users'), function(snap) {
+        fbUsers = snap.val();
+        rebuildUserCount();
+    });
 
-    totalUsers = Object.keys(usersMap).length;
-    updateLeagueVisibility();
-}
-
-db.ref('users').on('value', function(snap) {
-    fbUsers = snap.val();
-    rebuildUserCount();
-});
-
-db.ref('usernames').on('value', function(snap) {
-    fbUsernames = snap.val();
-    rebuildUserCount();
-});
+    onValue(ref(db, 'usernames'), function(snap) {
+        fbUsernames = snap.val();
+        rebuildUserCount();
+    });
 
     function escapeHtml(t) {
         if (!t) return '';
@@ -1128,7 +1106,7 @@ db.ref('usernames').on('value', function(snap) {
     }
 
     function loadAndRender(dataPath, tbodyId) {
-        db.ref(dataPath).on('value', function(snap) {
+        onValue(ref(db, dataPath), function(snap) {
             var tournaments = snap.val() || {};
             var allResults = [];
             Object.keys(tournaments).forEach(function(tid) {
@@ -1144,7 +1122,7 @@ db.ref('usernames').on('value', function(snap) {
         document.getElementById(btnId).addEventListener('click', function() {
             if (!isAdmin) return;
             if (!confirm('Сбросить чак-чаки? Результаты всех финалов будут удалены.')) return;
-            db.ref(dataPath).once('value').then(function(snap) {
+            get(ref(db, dataPath)).then(function(snap) {
                 var tournaments = snap.val() || {};
                 var updates = {};
                 Object.keys(tournaments).forEach(function(tid) {
@@ -1153,7 +1131,7 @@ db.ref('usernames').on('value', function(snap) {
                     }
                 });
                 if (Object.keys(updates).length > 0) {
-                    db.ref().update(updates).then(function() {
+                    update(ref(db), updates).then(function() {
                         alert('Чак-чаки сброшены!');
                     });
                 } else {
@@ -1163,15 +1141,15 @@ db.ref('usernames').on('value', function(snap) {
         });
     }
 
-    auth.onAuthStateChanged(function(user) {
+    onAuthStateChanged(auth, function(user) {
         if (!user) return;
-        db.ref('users/' + user.uid).once('value').then(function(snap) {
+        get(ref(db, 'users/' + user.uid)).then(function(snap) {
             if (!snap.exists()) return;
             var ud = snap.val();
             var myNick = ud.nick || (ud.email ? ud.email.split('@')[0] : null);
             if (!myNick) return;
-            db.ref('playoff/adminNicks/' + myNick).once('value').then(function(adminSnap) {
-                 isAdmin = adminSnap.exists() && adminSnap.val() === true;
+            get(ref(db, 'playoff/adminNicks/' + myNick)).then(function(adminSnap) {
+                isAdmin = adminSnap.exists() && adminSnap.val() === true;
                 if (isAdmin) {
                     document.getElementById('btnReset1').classList.add('visible');
                     document.getElementById('btnReset2').classList.add('visible');
@@ -1184,7 +1162,7 @@ db.ref('usernames').on('value', function(snap) {
         });
     });
 
-          loadAndRender('playoff/tournaments',  'ratingBody1');
+    loadAndRender('playoff/tournaments',  'ratingBody1');
     loadAndRender('playoff/tournaments2', 'ratingBody2');
     loadAndRender('playoff/tournaments3', 'ratingBody3');
     loadAndRender('playoff/tournaments4', 'ratingBody4');
@@ -1194,8 +1172,8 @@ db.ref('usernames').on('value', function(snap) {
     setupReset('btnReset3', 'playoff/tournaments3');
     setupReset('btnReset4', 'playoff/tournaments4');
     setupReset('btnReset5', 'playoff/tournaments5');
-})();
 </script>
+
 
 <script>
 (function() {
