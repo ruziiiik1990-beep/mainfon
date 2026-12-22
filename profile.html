@@ -52,6 +52,36 @@ margin-bottom: 20px;
 position: relative;
 }
 .profile-intro, .profile-body { padding: 0 24px; }
+   /* ====== ГОЛО-КАРТИНКИ: TURTLE / DRAGONFLY / MANDALA ====== */
+.turtle-side {
+position: absolute;
+left: 18px;
+top: 50%;
+transform: translateY(-50%);
+z-index: 6;
+display: flex;
+flex-direction: column;
+align-items: center;
+text-align: center;
+width: 200px;
+}
+.turtle-side p {
+color: #fff;
+font-size: 15px;
+font-weight: 700;
+margin: 0 0 10px 0;
+letter-spacing: 0.5px;
+text-shadow: 0 2px 8px rgba(0,0,0,0.6);
+}
+.turtle-side .shader {
+width: 170px;
+border-radius: 12px;
+}
+.turtle-side .shader img {
+width: 100% !important;
+height: auto !important;
+display: block;
+}
 /* ====== ГОЛО-КАРТИНКИ: DRAGONFLY (в таблице профиля) / MANDALA (в углу достижений) ====== */
 .dragonfly-side {
 position: absolute;
@@ -139,6 +169,7 @@ background-attachment: fixed;
 mix-blend-mode: multiply;
 }
 /* ТОЛЬКО эффект блёсток (блик бегает влево-вправо) — без фона Nikola Tesla */
+ .turtle-side .shader::after,
 .dragonfly-side .shader::after,
 .mandala-side .shader::after {
 content: "";
@@ -158,6 +189,7 @@ background-size: 220% 100%;
 background-position: 78% 0;
 transition: background-position 0.12s ease-out;
 }
+.turtle-side .shader[data-glint="true"]::after,
 .dragonfly-side .shader[data-glint="true"]::after,
 .mandala-side .shader[data-glint="true"]::after {
 animation: holo-glint-side 1.6s ease-in-out;
@@ -208,7 +240,7 @@ transform: none;
 width: auto;
 margin: 0 auto;
 }
-.dragonfly-side .shader, .mandala-side .shader { margin: 0 auto; }
+.turtle-side .shader, .dragonfly-side .shader, .mandala-side .shader { margin: 0 auto; }
 }
 .profile-head {
 position: relative;
@@ -1325,6 +1357,15 @@ color: #555;
 <div class="profile">
 <div class="profile-intro">
 <div class="profile-head">
+   <div class="turtle-side">
+<p>Turtle</p>
+<div class="shader framed" id="holoShader3">
+<img src="stiker/turtle-base.png" alt="Turtle" width="512">
+<div class="shader-layer specular gradient-sparrow">
+<img class="shader-layer mask" src="stiker/turtle-mask.png" alt="" width="512">
+</div>
+</div>
+</div>
 <div class="profile-photo">
 <div class="card-wrapper active">
 <section id="card" class="active">
@@ -1484,7 +1525,7 @@ A shot from a 4 AWP
 <script>
 (function() {
 if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-['holoShader1', 'holoShader2'].forEach(function(id) {
+['holoShader1', 'holoShader2', 'holoShader3'].forEach(function(id) {
 var el = document.getElementById(id);
 if (!el) return;
 var scheduleGlint = function() {
