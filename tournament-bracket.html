@@ -486,9 +486,13 @@ appId: "1:408070680295:web:77b9656094e330b803bc42",
 measurementId: "G-4H84P5N6RY"
 };
 firebase.initializeApp(firebaseConfig);
-firebase.appCheck().activate('6Lez3U0uAAAAAKZ6F5M7002GZ5dtyybLhDY_6DzE', true);
+firebase.appCheck().activate(
+  new firebase.appCheck.ReCaptchaEnterpriseProvider('6Lez3U0uAAAAAKZ6F5M7002GZ5dtyybLhDY_6DzE'),
+  true
+);
 var db = firebase.database();
 var auth = firebase.auth();
+
 var SITE_URL = 'https://4ak4ak.pages.dev';
 var playerIds = {};
 var myUid = null;
