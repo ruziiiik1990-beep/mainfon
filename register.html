@@ -155,15 +155,18 @@
     const fbHost = ['www', 'gstatic', 'com'].join('.');
     const fbBase = `https://${fbHost}/firebasejs/${fbVer}`;
 
-    const [
+        const [
         { initializeApp },
         { getAuth, createUserWithEmailAndPassword },
-        { getDatabase, ref, set, get }
+        { getDatabase, ref, set, get },
+        { initializeAppCheck, ReCaptchaEnterpriseProvider }
     ] = await Promise.all([
         import(`${fbBase}/firebase-app.js`),
         import(`${fbBase}/firebase-auth.js`),
-        import(`${fbBase}/firebase-database.js`)
+        import(`${fbBase}/firebase-database.js`),
+        import(`${fbBase}/firebase-app-check.js`)
     ]);
+
 
     const firebaseConfig = {
         apiKey: "AIzaSyDQMXKc1q4SQYIKlhqzPmB9-h0rCV90Itk",
@@ -175,9 +178,14 @@
         appId: "1:408070680295:web:77b9656094e330b803bc42"
     };
 
-    const app = initializeApp(firebaseConfig);
+        const app = initializeApp(firebaseConfig);
+    initializeAppCheck(app, {
+        provider: new ReCaptchaEnterpriseProvider('6Lez3U0uAAAAAKZ6F5M7002GZ5dtyybLhDY_6DzE'),
+        isTokenAutoRefreshEnabled: true
+    });
     const auth = getAuth(app);
     const db = getDatabase(app);
+
 
     // --- НАСТРОЙКИ ТАБРИКИ (Public API v2) ---
     const TABRIKA_TOKEN = 'tab_Em7ulgR600FSJoBjeiqAKJ1aBwrVqvGAF_E-xi2BYWywLjWgBiAlFuLZPmyhqm6d';
