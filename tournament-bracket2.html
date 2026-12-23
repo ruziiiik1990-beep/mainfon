@@ -1897,8 +1897,8 @@ var s = document.getElementById('joinSection');
 if (!currentTournamentId) { s.innerHTML = ''; return; }
 if (!isLoggedIn()) { s.innerHTML = '<p class="guest-warning"><span class="guest-warning-text">Войдите на сайт, чтобы участвовать в турнире</span></p>'; return; }
 if (isUserInAnyMatch(myNick)) { s.innerHTML = '<p class="joined-msg">Ты уже в турнире! Найди свою команду в сетке.</p>'; return; }
-if (!league1Loaded) { s.innerHTML = ''; return; }
-if (myNick && !league1Users.has(myNick.toLowerCase())) { s.innerHTML = ''; return; }
+if (!league2Loaded) { s.innerHTML = ''; return; }
+if (myNick && !league2Users.has(myNick.toLowerCase())) { s.innerHTML = ''; return; }
 if (isBanned) { s.innerHTML = '<button class="btn-join" disabled title="Вы заблокированы и не можете участвовать в турнирах">Участвовать</button>'; return; }
 if (!hasQfSpace()) { s.innerHTML = '<p class="tournament-full-msg">Турнирная таблица полностью заполнена!</p>'; return; }
 s.innerHTML = '<button class="btn-join" onclick="joinTournament()">Участвовать</button>';
@@ -1906,7 +1906,7 @@ s.innerHTML = '<button class="btn-join" onclick="joinTournament()">Участв�
 window.joinTournament = function() {
 if (!isLoggedIn()) { alert('Войдите на сайт, чтобы участвовать в турнире!'); return; }
 if (isBanned) { alert('Вы забанены и не можете участвовать в турнирах!'); return; }
-if (myNick && !league1Users.has(myNick.toLowerCase())) { alert('Участвовать могут только игроки League 1!'); return; }
+if (myNick && !league2Users.has(myNick.toLowerCase())) { alert('Участвовать могут только игроки League 2!'); return; }
 var currentT = tournaments[currentTournamentId] || {};
 var targetMatchIds;
 if (currentT.format === '1/128') targetMatchIds = r128AllMatchIds;
