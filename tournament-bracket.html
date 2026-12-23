@@ -683,7 +683,16 @@ var PRIZE_SKINS_FINALIST = [
 { url: 'pngfin/m4a4_zarnica.png', name: 'M4A4 Зарница' },
 { url: 'pngfin/m4a4_zlobnyj_dajmjo.png', name: 'M4A4 Злобный даймё' }
 ];
-  
+  var FAKE_PRIZE_SKINS_WINNER = [
+{ url: 'pngwino/falak.png', name: 'M4A4 Фалак' },
+{ url: 'pngwino/fatalni_sboi.png', name: 'M4A1-S Фатальный сбой' },
+{ url: 'pngwino/krasnaya_linia.png', name: 'AK-47 Красная линия' }
+];
+var FAKE_PRIZE_SKINS_FINALIST = [
+{ url: 'pngfino/krovavaya_pautina.png', name: 'Desert Eagle Кровавая паутина' },
+{ url: 'pngfino/puls.png', name: 'SG 553 Пульс' },
+{ url: 'pngfino/vasilisk.png', name: 'M4A1-S Василиск' }
+];
   var PRIZE_SKINS_32 = [
 { url: 'pngfin/ak-47_kolymaga.png', name: 'AK-47 Колымага' },
 { url: 'pngfin/m4a1-s_vzgljad_v_proshloe.png', name: 'M4A1-S Взгляд в прошлое' },
@@ -2000,9 +2009,9 @@ PRIZE_SKINS_PRIZE.forEach(function(s) { html += '<div class="prize-skin-card"><i
 html += '</div>';
 } else if (isFinal) {
 html += '<div class="prize-popup-title">Возможные призы победителю</div><div class="prize-popup-skins">';
-PRIZE_SKINS_WINNER.forEach(function(s) { html += '<div class="prize-skin-card"><img src="'+s.url+'" alt="'+s.name+'"><div class="prize-skin-name">'+s.name+'</div></div>'; });
+FAKE_PRIZE_SKINS_WINNER.concat(PRIZE_SKINS_WINNER).forEach(function(s) { html += '<div class="prize-skin-card"><img src="'+s.url+'" alt="'+s.name+'"><div class="prize-skin-name">'+s.name+'</div></div>'; });
 html += '</div><div class="prize-popup-divider"></div><div class="prize-popup-title">Возможные призы финалисту</div><div class="prize-popup-skins">';
-PRIZE_SKINS_FINALIST.forEach(function(s) { html += '<div class="prize-skin-card"><img src="'+s.url+'" alt="'+s.name+'"><div class="prize-skin-name">'+s.name+'</div></div>'; });
+FAKE_PRIZE_SKINS_FINALIST.concat(PRIZE_SKINS_FINALIST).forEach(function(s) { html += '<div class="prize-skin-card"><img src="'+s.url+'" alt="'+s.name+'"><div class="prize-skin-name">'+s.name+'</div></div>'; });
 html += '</div>';
 } else {
 var rk = roundKeyForMatch(currentMatchId);
