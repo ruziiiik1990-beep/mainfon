@@ -381,16 +381,18 @@ tbody tr:hover td {
     const TABRIKA_HOST = ['api', 'tabrica', 'ru'].join('.');
     const TABRIKA_API_URL = `https://${TABRIKA_HOST}/public/v1/databases/241/tables/337/records`;
 
-      const LEAGUES = [
+            const LEAGUES = [
         { id: 1, name: 'League 1', start: 0,    limit: 1700 },
         { id: 2, name: 'League 2', start: 1700, limit: 1700 },
         { id: 3, name: 'League 3', start: 3400, limit: 1800 },
         { id: 4, name: 'League 4', start: 5200, limit: 1800 },
         { id: 5, name: 'League 5', start: 7000, limit: 2000 },
-        { id: 6, name: 'Waiting',   start: 9000, limit: null, isWaiting: true }
+        { id: 6, name: 'Waiting',   start: 9000, limit: null, isWaiting: true },
+        { id: 7, name: 'Banned',    start: 0,    limit: null, isBannedTab: true }
     ];
 
     let allUsers = [];
+    let bannedUsers = [];
     let currentLeagueIndex = 0;
 
     function escapeHtml(text) {
@@ -406,10 +408,12 @@ tbody tr:hover td {
      function renderTabs() {
         const tabsEl = document.getElementById('leagueTabs');
         let html = '';
-        LEAGUES.forEach((league, idx) => {
+                LEAGUES.forEach((league, idx) => {
             const activeClass = idx === currentLeagueIndex ? ' active' : '';
             let countText;
-            if (league.isWaiting) {
+            if (league.isBannedTab) {
+                countText = bannedUsers.length;
+            } else if (league.isWaiting) {
                 countText = allUsers.slice(league.start).length;
             } else {
                 const slice = allUsers.slice(league.start, league.start + league.limit);
@@ -430,10 +434,30 @@ tbody tr:hover td {
         document.getElementById('tableScroll').scrollTop = 0;
     };
 
-       function renderTable() {
+             function renderTable() {
         const league = LEAGUES[currentLeagueIndex];
         const tbody = document.getElementById('usersTableBody');
         let rowsHtml = '';
+
+        if (league.isBannedTab) {
+            if (bannedUsers.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="2" class="empty-dash">Забаненных нет</td></tr>';
+                document.getElementById('leagueInfoFooter').textContent = 'Banned · Забаненных: 0';
+                return;
+            }
+            bannedUsers.forEach(function(user, i) {
+                const displayNum = i + 1;
+                const profileHref = 'profile.html?uid=' + encodeURIComponent(user.uid);
+                rowsHtml += `<tr>
+                                <td class="rank">${displayNum}</td>
+                                <td><a class="user-link" href="${profileHref}">${escapeHtml(user.nick)}</a></td>
+                             </tr>`;
+            });
+            tbody.innerHTML = rowsHtml;
+            document.getElementById('leagueInfoFooter').textContent =
+                'Banned · Забаненных: ' + bannedUsers.length;
+            return;
+        }
 
         if (league.isWaiting) {
             const waitingUsers = allUsers.slice(league.start);
@@ -497,11 +521,12 @@ tbody tr:hover td {
     }
 
 
-       async function loadAllUsers() {
+             async function loadAllUsers() {
         try {
-            const [usersData, usernamesData] = await Promise.all([
+            const [usersData, usernamesData, bannedData] = await Promise.all([
                 fetchFirebaseNode('users'),
-                fetchFirebaseNode('usernames')
+                fetchFirebaseNode('usernames'),
+                fetchFirebaseNode('playoff/bannedUsers')
             ]);
 
             const usersMap = {};
@@ -542,11 +567,29 @@ tbody tr:hover td {
                 });
             }
 
-            const list = Object.values(usersMap);
+                       const list = Object.values(usersMap);
             list.sort((a, b) => {
                 if (a.createdAt && b.createdAt) return a.createdAt - b.createdAt;
                 return 0;
             });
+
+            const uidToUser = {};
+            list.forEach(u => {
+                if (u.uid) uidToUser[u.uid] = u;
+            });
+
+            bannedUsers = [];
+            if (bannedData && typeof bannedData === 'object') {
+                Object.keys(bannedData).forEach(uid => {
+                    if (bannedData[uid] === true) {
+                        if (uidToUser[uid]) {
+                            bannedUsers.push(uidToUser[uid]);
+                        } else {
+                            bannedUsers.push({ uid: uid, nick: uid, createdAt: 0 });
+                        }
+                    }
+                });
+            }
 
             allUsers = list;
             document.getElementById('totalCounter').innerHTML = `Всего зарегистрировано: <span>${allUsers.length}</span>`;
