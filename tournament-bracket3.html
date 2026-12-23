@@ -403,12 +403,12 @@ body::-webkit-scrollbar { display: none; }
 <button class="prize-popup-close" onclick="closeTrophyPopup()">&times;</button>
 <div class="prize-popup-title">Выберите кубок для турнира</div>
 <div class="prize-popup-skins" style="flex-wrap: wrap; gap: 20px;">
-<div class="prize-skin-card" style="cursor:pointer; border: 2px solid transparent; border-radius: 10px; padding: 10px;" onmouseover="this.style.borderColor='#ffd700'" onmouseout="this.style.borderColor='transparent'" onclick="selectTrophy('https://raw.githubusercontent.com/ruziiiik1990-beep/mainfon/main/Screenshot_2-fotor-bg-remover-20260926224846.png')">
-<img src="https://raw.githubusercontent.com/ruziiiik1990-beep/mainfon/main/Screenshot_2-fotor-bg-remover-20260926224846.png" alt="Кубок 1" style="max-height: 120px; width: auto;">
+<div class="prize-skin-card" style="cursor:pointer; border: 2px solid transparent; border-radius: 10px; padding: 10px;" onmouseover="this.style.borderColor='#ffd700'" onmouseout="this.style.borderColor='transparent'" onclick="selectTrophy('Screenshot_2-fotor-bg-remover-20260926224846.png')">
+<img src="Screenshot_2-fotor-bg-remover-20260926224846.png" alt="Кубок 1" style="height: 120px; width: auto; max-width: 140px;">
 <div class="prize-skin-name">Кубок Вариант 1</div>
 </div>
-<div class="prize-skin-card" style="cursor:pointer; border: 2px solid transparent; border-radius: 10px; padding: 10px;" onmouseover="this.style.borderColor='#ffd700'" onmouseout="this.style.borderColor='transparent'" onclick="selectTrophy('https://raw.githubusercontent.com/ruziiiik1990-beep/mainfon/main/Screenshot_4-fotor-bg-remover-20260926223859.png')">
-<img src="https://raw.githubusercontent.com/ruziiiik1990-beep/mainfon/main/Screenshot_4-fotor-bg-remover-20260926223859.png" alt="Кубок 2" style="max-height: 120px; width: auto;">
+<div class="prize-skin-card" style="cursor:pointer; border: 2px solid transparent; border-radius: 10px; padding: 10px;" onmouseover="this.style.borderColor='#ffd700'" onmouseout="this.style.borderColor='transparent'" onclick="selectTrophy('Screenshot_4-fotor-bg-remover-20260926223859.png')">
+<img src="Screenshot_4-fotor-bg-remover-20260926223859.png" alt="Кубок 2" style="height: 120px; width: auto; max-width: 140px;">
 <div class="prize-skin-name">Кубок Вариант 2</div>
 </div>
 </div>
@@ -958,7 +958,7 @@ var input = document.getElementById('renameInput');
 if (!input) return;
 var newName = input.value.trim();
 if (!newName) return;
-db.ref('playoff/tournaments/' + currentTournamentId + '/name').set(newName).then(function() {
+db.ref(tPath('name')).set(newName).then(function() {
 tournaments[currentTournamentId].name = newName;
 document.getElementById('tournamentTitle').textContent = newName;
 populateTournamentSelect(currentTournamentId);
@@ -979,7 +979,7 @@ document.getElementById('trophyPopup').classList.remove('active');
 };
 window.selectTrophy = function(url) {
 if (!isAdmin) return;
-db.ref('playoff/tournaments/' + currentTournamentId + '/trophyUrl').set(url).then(function() {
+db.ref(tPath('trophyUrl')).set(url).then(function() {
 if (!tournaments[currentTournamentId]) tournaments[currentTournamentId] = {};
 tournaments[currentTournamentId].trophyUrl = url;
 renderTrophy();
@@ -988,7 +988,7 @@ closeTrophyPopup();
 };
 window.removeTrophy = function() {
 if (!isAdmin) return;
-db.ref('playoff/tournaments/' + currentTournamentId + '/trophyUrl').remove().then(function() {
+db.ref(tPath('trophyUrl')).remove().then(function() {
 if (tournaments[currentTournamentId]) delete tournaments[currentTournamentId].trophyUrl;
 renderTrophy();
 closeTrophyPopup();
