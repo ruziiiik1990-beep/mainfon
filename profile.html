@@ -325,6 +325,50 @@ gap: 0;
 --sunpillar-clr-5: var(--sunpillar-5);
 --sunpillar-clr-6: var(--sunpillar-6);
 }
+   /* ====== КНОПКА BANNED НАД КАРТОЧКОЙ ====== */
+.banned-btn {
+display: none;
+align-items: center;
+justify-content: center;
+padding: 5px 14px;
+margin: 0 auto 12px auto;
+background: #dc2626;
+color: #ffffff;
+border: 1px solid rgba(255, 255, 255, 0.25);
+border-radius: 20px;
+font-family: 'Inter', sans-serif;
+font-size: 11px;
+font-weight: 800;
+letter-spacing: 1px;
+text-transform: lowercase;
+box-shadow: 0 2px 10px rgba(220, 38, 38, 0.35);
+cursor: default;
+user-select: none;
+transition: all 0.2s ease;
+}
+.banned-btn.admin-only {
+display: inline-flex;
+opacity: 0.4;
+cursor: pointer;
+}
+.banned-btn.admin-only:hover {
+opacity: 0.75;
+transform: translateY(-1px);
+}
+.banned-btn.is-banned {
+display: inline-flex;
+opacity: 1;
+background: #ef4444;
+border-color: rgba(255, 255, 255, 0.5);
+box-shadow: 0 0 16px rgba(239, 68, 68, 0.75);
+}
+.banned-btn.is-banned.is-admin-clickable {
+cursor: pointer;
+}
+.banned-btn.is-banned.is-admin-clickable:hover {
+background: #dc2626;
+transform: translateY(-1px);
+}
 .profile-photo {
 width: 182px;
 aspect-ratio: 0.718;
@@ -1414,6 +1458,7 @@ color: #555;
 </div>
 </div>
 </div>
+   <button type="button" class="banned-btn" id="bannedBtn">banned</button>
 <div class="profile-photo">
 <div class="card-wrapper active">
 <section id="card" class="active">
@@ -1630,6 +1675,29 @@ loadPlayerLeague(nick);
 });
 initAchievements(targetUid, isAdmin);
 });
+ initBannedButton(targetUid, isAdmin);
+});
+function initBannedButton(targetUid, admin) {
+const btn = document.getElementById('bannedBtn');
+if (!btn || !targetUid) return;
+const banRef = ref(db, 'playoff/bannedUsers/' + targetUid);
+let isBannedState = false;
+onValue(banRef, (snap) => {
+isBannedState = snap.exists() && snap.val() === true;
+btn.classList.remove('admin-only', 'is-banned', 'is-admin-clickable');
+if (isBannedState) {
+btn.classList.add('is-banned');
+if (admin) btn.classList.add('is-admin-clickable');
+} else if (admin) {
+btn.classList.add('admin-only');
+}
+});
+if (admin) {
+btn.addEventListener('click', () => {
+set(banRef, !isBannedState);
+});
+}
+}
 function chakChakWord(n) { var mod10 = n % 10; var mod100 = n % 100; if (mod100 >= 11 && mod100 <= 14) return 'чак-чаков'; if (mod10 === 1) return 'чак-чак'; if (mod10 >= 2 && mod10 <= 4) return 'чак-чака'; return 'чак-чаков'; }
    async function loadPlayerLeague(nick) {
     if (!nick) return;
