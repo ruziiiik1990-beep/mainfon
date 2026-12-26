@@ -326,7 +326,204 @@ gap: 0;
 --sunpillar-clr-6: var(--sunpillar-6);
 }
    /* ====== КНОПКА BANNED НАД КАРТОЧКОЙ ====== */
+/* ====== КНОПКА ПОИСКА И БЕЙДЖ РОЛИ В ВЕРХНЕМ ЛЕВОМ УГЛУ ====== */
+.role-corner-box {
+position: absolute;
+top: 14px;
+left: 16px;
+z-index: 15;
+display: flex;
+align-items: center;
+}
+.role-search-trigger {
+display: none;
+align-items: center;
+gap: 6px;
+padding: 6px 12px;
+background: rgba(15, 23, 42, 0.85);
+border: 1px solid rgba(102, 192, 244, 0.45);
+border-radius: 20px;
+color: #c7d0e0;
+font-family: 'Inter', sans-serif;
+font-size: 12px;
+font-weight: 600;
+cursor: pointer;
+box-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+transition: all 0.2s ease;
+}
+.role-search-trigger.visible {
+display: inline-flex;
+}
+.role-search-trigger:hover {
+border-color: #66c0f4;
+color: #fff;
+transform: translateY(-1px);
+}
+.role-search-trigger .material-symbols-outlined {
+font-size: 16px;
+color: #66c0f4;
+}
+.user-role-badge {
+display: none;
+align-items: center;
+justify-content: center;
+padding: 6px 14px;
+border-radius: 20px;
+color: #ffffff;
+font-family: 'Inter', sans-serif;
+font-size: 12px;
+font-weight: 800;
+letter-spacing: 0.4px;
+border: 1px solid rgba(255, 255, 255, 0.35);
+box-shadow: 0 3px 12px rgba(0, 0, 0, 0.45);
+text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
+user-select: none;
+}
+.user-role-badge.visible {
+display: inline-flex;
+}
+.user-role-badge.admin-editable {
+cursor: pointer;
+transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.user-role-badge.admin-editable:hover {
+transform: translateY(-1px);
+box-shadow: 0 5px 16px rgba(255, 255, 255, 0.25);
+}
+.role-modal-overlay {
+display: none;
+position: fixed;
+inset: 0;
+background: rgba(0, 0, 0, 0.78);
+z-index: 10000;
+align-items: center;
+justify-content: center;
+padding: 16px;
+}
+.role-modal-overlay.active {
+display: flex;
+}
+.role-modal {
+background: #1a1a2e;
+border: 1px solid rgba(102, 192, 244, 0.4);
+border-radius: 14px;
+padding: 22px;
+width: 460px;
+max-width: 100%;
+max-height: 88vh;
+overflow-y: auto;
+box-shadow: 0 14px 42px rgba(0, 0, 0, 0.85);
+}
+.role-modal-header {
+display: flex;
+justify-content: space-between;
+align-items: center;
+margin-bottom: 14px;
+padding-bottom: 10px;
+border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+.role-modal-title {
+font-size: 15px;
+font-weight: 700;
+color: #66c0f4;
+text-transform: uppercase;
+letter-spacing: 0.8px;
+}
+.role-modal-close {
+width: 30px;
+height: 30px;
+border-radius: 50%;
+border: none;
+background: rgba(255, 255, 255, 0.1);
+color: #fff;
+font-size: 18px;
+cursor: pointer;
+display: flex;
+align-items: center;
+justify-content: center;
+}
+.role-modal-close:hover {
+background: rgba(239, 68, 68, 0.45);
+}
+.role-search-input {
+width: 100%;
+box-sizing: border-box;
+padding: 10px 14px;
+margin-bottom: 14px;
+border-radius: 8px;
+border: 1px solid rgba(102, 192, 244, 0.35);
+background: rgba(0, 0, 0, 0.38);
+color: #fff;
+font-size: 13px;
+font-family: 'Inter', sans-serif;
+outline: none;
+}
+.role-search-input:focus {
+border-color: #66c0f4;
+}
+.role-options-list {
+display: flex;
+flex-direction: column;
+gap: 8px;
+}
+.role-option-btn {
+width: 100%;
+padding: 10px 14px;
+border-radius: 8px;
+border: 1px solid rgba(255, 255, 255, 0.25);
+color: #ffffff;
+font-family: 'Inter', sans-serif;
+font-size: 13px;
+font-weight: 700;
+cursor: pointer;
+text-align: left;
+display: flex;
+justify-content: space-between;
+align-items: center;
+text-shadow: 0 1px 3px rgba(0, 0, 0, 0.65);
+transition: transform 0.15s ease, filter 0.15s ease;
+}
+.role-option-btn:hover {
+transform: translateY(-1px);
+filter: brightness(1.12);
+}
+.role-option-league {
+font-size: 11px;
+font-weight: 600;
+opacity: 0.9;
+background: rgba(0, 0, 0, 0.28);
+padding: 2px 8px;
+border-radius: 10px;
+}
+.role-remove-btn {
+width: 100%;
+margin-top: 12px;
+padding: 9px 14px;
+border-radius: 8px;
+border: 1px solid rgba(239, 68, 68, 0.45);
+background: rgba(239, 68, 68, 0.18);
+color: #fca5a5;
+font-family: 'Inter', sans-serif;
+font-size: 12px;
+font-weight: 700;
+cursor: pointer;
+display: none;
+}
+.role-remove-btn:hover {
+background: rgba(239, 68, 68, 0.35);
+color: #fff;
+}
+@media (max-width: 768px) {
+.role-corner-box {
+position: static;
+justify-content: center;
+padding-top: 14px;
+}
+}
+
+/* ====== КНОПКА BANNED НАД КАРТОЧКОЙ ====== */
 .banned-btn {
+
 display: none;
 align-items: center;
 justify-content: center;
@@ -1446,9 +1643,17 @@ color: #555;
 </div>
 
 <div class="profile-table-wrapper">
+<div class="role-corner-box">
+<button type="button" class="role-search-trigger" id="roleSearchTrigger">
+<span class="material-symbols-outlined">search</span>
+<span>Назначить роль...</span>
+</button>
+<span class="user-role-badge" id="userRoleBadge"></span>
+</div>
 <div class="profile">
 <div class="profile-intro">
 <div class="profile-head">
+
    <div class="turtle-side">
 <p>Turtle</p>
 <div class="shader framed" id="holoShader3">
@@ -1563,8 +1768,24 @@ color: #555;
 <!-- /page-wrapper -->
 
 <!-- ==========================================
+     МОДАЛЬНОЕ ОКНО ВЫБОРА РОЛИ (ТОЛЬКО ДЛЯ АДМИНА)
+     ========================================== -->
+<div class="role-modal-overlay" id="roleModalOverlay">
+<div class="role-modal">
+<div class="role-modal-header">
+<span class="role-modal-title">Выбор должности</span>
+<button type="button" class="role-modal-close" id="roleModalClose">&times;</button>
+</div>
+<input type="text" class="role-search-input" id="roleSearchInput" placeholder="Поиск должности (например: mainModerator, Розовый, коментатор)...">
+<div class="role-options-list" id="roleOptionsList"></div>
+<button type="button" class="role-remove-btn" id="roleRemoveBtn">Убрать должность у пользователя</button>
+</div>
+</div>
+
+<!-- ==========================================
      МОДАЛЬНОЕ ОКНО (СЛАЙД Magic / Mirage)
      ========================================== -->
+
 <div class="mc-show" id="magicClutch">
 <div class="mc-backdrop" id="mcBackdrop"></div>
 <div class="mc-window">
@@ -1675,8 +1896,112 @@ loadPlayerLeague(nick);
 });
 initAchievements(targetUid, isAdmin);
  initBannedButton(targetUid, isAdmin);
+ initUserRoleControl(targetUid, isAdmin);
 });
+
+const ROLE_PRESETS = [
+  { id: 'mainModerator_1', label: 'mainModerator', colorName: 'Тёмно-красный', league: 1, bg: '#8B0000' },
+  { id: 'Moderator_1',     label: 'Moderator',     colorName: 'Тёмно-красный', league: 1, bg: '#8B0000' },
+  { id: 'mainModerator_2', label: 'mainModerator', colorName: 'Розовый',       league: 2, bg: '#E75480' },
+  { id: 'Moderator_2',     label: 'Moderator',     colorName: 'Розовый',       league: 2, bg: '#E75480' },
+  { id: 'mainModerator_3', label: 'mainModerator', colorName: 'Фиолетовый',    league: 3, bg: '#7B3FA0' },
+  { id: 'Moderator_3',     label: 'Moderator',     colorName: 'Фиолетовый',    league: 3, bg: '#7B3FA0' },
+  { id: 'mainModerator_4', label: 'mainModerator', colorName: 'Тёмно-синий',   league: 4, bg: '#1a3a8a' },
+  { id: 'Moderator_4',     label: 'Moderator',     colorName: 'Тёмно-синий',   league: 4, bg: '#1a3a8a' },
+  { id: 'mainModerator_5', label: 'mainModerator', colorName: 'Голубой',       league: 5, bg: '#00BFFF' },
+  { id: 'Moderator_5',     label: 'Moderator',     colorName: 'Голубой',       league: 5, bg: '#00BFFF' },
+  { id: 'commentator_1',   label: 'коментатор',    colorName: 'Тёмно-красный', league: 1, bg: '#8B0000' },
+  { id: 'commentator_2',   label: 'коментатор',    colorName: 'Розовый',       league: 2, bg: '#E75480' },
+  { id: 'commentator_3',   label: 'коментатор',    colorName: 'Фиолетовый',    league: 3, bg: '#7B3FA0' },
+  { id: 'commentator_4',   label: 'коментатор',    colorName: 'Тёмно-синий',   league: 4, bg: '#1a3a8a' },
+  { id: 'commentator_5',   label: 'коментатор',    colorName: 'Голубой',       league: 5, bg: '#00BFFF' }
+];
+
+function initUserRoleControl(targetUid, admin) {
+  const triggerBtn = document.getElementById('roleSearchTrigger');
+  const badgeEl = document.getElementById('userRoleBadge');
+  const overlay = document.getElementById('roleModalOverlay');
+  const closeBtn = document.getElementById('roleModalClose');
+  const searchInput = document.getElementById('roleSearchInput');
+  const optionsList = document.getElementById('roleOptionsList');
+  const removeBtn = document.getElementById('roleRemoveBtn');
+  if (!triggerBtn || !badgeEl || !targetUid) return;
+
+  const roleRef = ref(db, 'playoff/userRoles/' + targetUid);
+  let currentRoleData = null;
+
+  function renderRoleOptions(filterText) {
+    const q = (filterText || '').trim().toLowerCase();
+    const filtered = ROLE_PRESETS.filter(r =>
+      !q || r.label.toLowerCase().includes(q) || r.colorName.toLowerCase().includes(q) || ('l' + r.league).includes(q)
+    );
+    optionsList.innerHTML = filtered.map(r =>
+      `<button type="button" class="role-option-btn" data-role-id="${r.id}" style="background:${r.bg};">
+        <span>${r.label}</span>
+        <span class="role-option-league">${r.colorName} (L${r.league})</span>
+      </button>`
+    ).join('');
+
+    optionsList.querySelectorAll('.role-option-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const picked = ROLE_PRESETS.find(x => x.id === btn.getAttribute('data-role-id'));
+        if (!picked) return;
+        set(roleRef, {
+          id: picked.id,
+          label: picked.label,
+          league: picked.league,
+          bg: picked.bg,
+          colorName: picked.colorName
+        }).then(() => {
+          overlay.classList.remove('active');
+        });
+      });
+    });
+  }
+
+  onValue(roleRef, (snap) => {
+    currentRoleData = snap.exists() ? snap.val() : null;
+    triggerBtn.classList.remove('visible');
+    badgeEl.classList.remove('visible', 'admin-editable');
+
+    if (currentRoleData && currentRoleData.label) {
+      badgeEl.textContent = currentRoleData.label;
+      badgeEl.style.background = currentRoleData.bg || '#8B0000';
+      badgeEl.classList.add('visible');
+      if (admin) {
+        badgeEl.classList.add('admin-editable');
+        badgeEl.title = 'Нажмите, чтобы изменить или убрать должность';
+      }
+    } else if (admin) {
+      triggerBtn.classList.add('visible');
+    }
+  });
+
+  if (admin) {
+    function openRoleModal() {
+      searchInput.value = '';
+      renderRoleOptions('');
+      removeBtn.style.display = currentRoleData ? 'block' : 'none';
+      overlay.classList.add('active');
+      searchInput.focus();
+    }
+    triggerBtn.addEventListener('click', openRoleModal);
+    badgeEl.addEventListener('click', () => {
+      if (currentRoleData) openRoleModal();
+    });
+    closeBtn.addEventListener('click', () => overlay.classList.remove('active'));
+    overlay.addEventListener('click', (e) => {
+      if (e.target === overlay) overlay.classList.remove('active');
+    });
+    searchInput.addEventListener('input', () => renderRoleOptions(searchInput.value));
+    removeBtn.addEventListener('click', () => {
+      remove(roleRef).then(() => overlay.classList.remove('active'));
+    });
+  }
+}
+
 function initBannedButton(targetUid, admin) {
+
 const btn = document.getElementById('bannedBtn');
 if (!btn || !targetUid) return;
 const banRef = ref(db, 'playoff/bannedUsers/' + targetUid);
