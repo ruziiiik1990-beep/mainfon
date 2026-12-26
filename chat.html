@@ -467,12 +467,13 @@ function renderMessages(data) {
       const msgObj = lastSnapshotData && lastSnapshotData[k];
       const existing = (msgObj && msgObj.reactions) ? msgObj.reactions : {};
       if (existing[currentUser.uid] || Object.keys(existing).length >= 5) return;
-      set(ref(db, 'globalChat/' + k + '/reactions/' + currentUser.uid), myNick || 'Игрок');
+            set(ref(db, 'globalChat/' + k + '/reactions/' + currentUser.uid), myNick || 'Игрок');
     });
   });
-
+}
 
 function sendGlobalMessage() {
+
   if (!canWriteGlobalChat()) return;
   const input = document.getElementById('globalChatInput');
   const text = input.value.trim();
