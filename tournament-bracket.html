@@ -2431,7 +2431,6 @@ renderR64Grids(); renderR128Grids(); updateJoinSection();
 window.cancelWinner = function(mid) {
 if (!canModerateMatch(mid)) return;
 var m = allMatches[mid]||{}; if (!m.winner) return;
-var m = allMatches[mid]||{}; if (!m.winner) return;
 if (!confirm('Отменить победителя этого матча? Игроки будут убраны из следующего раунда, а логи античета сбросятся.')) return;
 var updates = {};
 updates[tPath('matches/'+mid+'/winner')] = null;
