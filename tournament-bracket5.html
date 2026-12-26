@@ -2232,12 +2232,14 @@ function addAdminControls(mid, teams) {
 var lc = document.getElementById('leftCol'), rc = document.getElementById('rightCol');
 var ol = lc.querySelector('.admin-add-row'); if (ol) ol.remove();
 var or = rc.querySelector('.admin-add-row'); if (or) or.remove();
+if (isAdmin) {
 var lr = document.createElement('div'); lr.className='admin-add-row';
 lr.innerHTML = '<input type="text" placeholder="Добавить игрока" id="addInput_left_'+mid+'" maxlength="20"><button class="add-left" onclick="addPlayer(\''+mid+'\',\'left\')">+</button>';
 var rr = document.createElement('div'); rr.className='admin-add-row';
 rr.innerHTML = '<input type="text" placeholder="Добавить игрока" id="addInput_right_'+mid+'" maxlength="20"><button class="add-right" onclick="addPlayer(\''+mid+'\',\'right\')">+</button>';
 var lwl = lc.querySelector('.winner-logo-section'); if (lwl) lc.insertBefore(lr,lwl); else lc.appendChild(lr);
 var rwl = rc.querySelector('.winner-logo-section'); if (rwl) rc.insertBefore(rr,rwl); else rc.appendChild(rr);
+}
 var ow = document.querySelector('.admin-winner-row'); if (ow) ow.remove();
 var wr = document.createElement('div'); wr.className='admin-winner-row';
 var m = allMatches[mid]||{}; var ld = m.winner?'disabled':'', rd = m.winner?'disabled':'';
@@ -2245,7 +2247,7 @@ wr.innerHTML = '<button class="admin-winner-btn win-left" '+ld+' onclick="confir
 document.querySelector('.participants-grid').after(wr);
 }
 window.addPlayer = function(mid, side) {
-if (!canModerateMatch(mid)) return;
+if (!isAdmin) return;
 var inp = document.getElementById('addInput_'+side+'_'+mid); var nick = inp.value.trim(); if (!nick) return;
 var arr = (allMatches[mid]||{})[side]||[]; if (arr.length >= MAX_PLAYERS) { alert('Команда заполнена!'); return; }
 arr.push(nick);
