@@ -421,11 +421,11 @@ function renderMessages(data) {
 
     const chipsHtml = reactorUids.map((rUid) => {
       const rNick = reactionsObj[rUid] || 'Игрок';
-      return '<span class="gchat-reaction-chip"><img src="pngg/awp1.png" alt="4ak4ak"><span>' + escapeHtml(rNick) + '</span></span>';
+      return '<span class="gchat-reaction-chip"><img src="png/4ak4ak.png" alt="4ak4ak"><span>' + escapeHtml(rNick) + '</span></span>';
     }).join('');
 
     const reactBtnHtml = canReact
-      ? '<button type="button" class="gchat-react-btn" data-react-key="' + escapeHtml(key) + '" title="Отреагировать"><img src="pngg/awp1.png" alt="4ak4ak"><span>+1</span></button>'
+      ? '<button type="button" class="gchat-react-btn" data-react-key="' + escapeHtml(key) + '" title="Отреагировать"><img src="png/4ak4ak.png" alt="4ak4ak"><span>+1</span></button>'
       : '';
 
     const hasReactionsBlock = count > 0 || canReact;
