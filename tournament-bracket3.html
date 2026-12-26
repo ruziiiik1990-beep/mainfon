@@ -240,6 +240,7 @@ body::-webkit-scrollbar { display: none; }
 .chat-send:hover { background: rgba(255,215,0,0.25); }
 .chat-guest-block { text-align: center; color: rgba(255,255,255,0.4); font-size: 13px; padding: 12px; font-style: italic; }
 .admin-badge { display: inline-block; background: rgba(255,215,0,0.2); color: #ffd700; font-size: 9px; font-weight: 700; padding: 1px 5px; border-radius: 3px; margin-left: 4px; vertical-align: middle; }
+.mod-role-badge { display: inline-block; color: #ffffff; font-size: 9px; font-weight: 700; padding: 1px 6px; border-radius: 3px; margin-left: 4px; vertical-align: middle; text-shadow: 0 1px 2px rgba(0,0,0,0.5); }
 .you-badge { display: inline-block; background: rgba(74, 20, 130, 0.45); color: #bb86fc; font-size: 9px; font-weight: 700; padding: 1px 5px; border-radius: 3px; margin-left: 4px; vertical-align: middle; }
 @media (max-width: 900px) {
 .bracket-row { flex-direction: column; align-items: center; }
@@ -497,9 +498,44 @@ var playerIds = {};
 var myUid = null;
 var MAX_PLAYERS = 5;
 var WIN_LOGO = 'png/logo1.jpg';
+var PAGE_LEAGUE = 1; // ВНИМАНИЕ: в bracket2 ставь 2, в bracket3 — 3, в bracket4 — 4, в bracket5 — 5
 var myNick = null;
 var isAdmin = false;
+var myUserRole = null;
 var isBanned = false;
+
+function getModCategoryForMatch(mid) {
+  if (!myUserRole || !myUserRole.label || Number(myUserRole.league) !== PAGE_LEAGUE) return null;
+  var lbl = myUserRole.label;
+  if (lbl === 'mainModerator') {
+    if (mid && (mid.indexOf('r16_') === 0 || mid.indexOf('r32_') === 0 || mid.indexOf('r64_') === 0 || mid.indexOf('r128_') === 0)) {
+      return 'mainModerator';
+    }
+  } else if (lbl === 'Moderator') {
+    if (mid && (mid.indexOf('r32_') === 0 || mid.indexOf('r64_') === 0)) {
+      return 'Moderator';
+    }
+  } else if (lbl === 'коментатор') {
+    if (mid && mid.indexOf('ef_') === 0) {
+      return 'commentator';
+    }
+  }
+  return null;
+}
+
+function canModerateMatch(mid) {
+  return isAdmin || getModCategoryForMatch(mid) !== null;
+}
+
+function canToggleRoundPrize(rk) {
+  if (isAdmin) return true;
+  if (!myUserRole || !myUserRole.label || Number(myUserRole.league) !== PAGE_LEAGUE) return false;
+  var lbl = myUserRole.label;
+  if (lbl === 'mainModerator') return rk === '16' || rk === '32';
+  if (lbl === 'Moderator') return rk === '32';
+  if (lbl === 'коментатор') return rk === '8';
+  return false;
+}
 var currentTournamentId = null;
 var currentMatchId = null;
 var chatRef = null;
@@ -858,6 +894,13 @@ db.ref('playoff/bannedUsers/' + myUid).on('value', function(snap) {
 isBanned = snap.exists() && snap.val() === true;
 if (typeof updateJoinSection === 'function') updateJoinSection();
 });
+db.ref('playoff/userRoles/' + myUid).on('value', function(snap) {
+  myUserRole = snap.exists() ? snap.val() : null;
+  if (currentMatchId) {
+    var mEl = document.querySelector('[data-match-id="' + currentMatchId + '"]');
+    if (mEl) openModal(mEl);
+  }
+});
 db.ref('users/' + myUid).once('value').then(function(snap) {
 if (snap.exists()) {
 var data = snap.val();
@@ -1118,7 +1161,7 @@ return 0;
 });
 }
 window.openUserSearchPopup = function(mid, side, index) {
-if (!isAdmin) return;
+if (!canModerateMatch(mid)) return;
 userSearchTarget = { mid: mid, side: side, index: index };
 document.getElementById('userSearchInput').value = '';
 document.getElementById('userSearchList').innerHTML = '<div class="user-search-empty">Загрузка пользователей...</div>';
@@ -1190,7 +1233,7 @@ if (nick) users.push(String(nick).toLowerCase());
 return users;
 }
 window.selectUserFromSearch = function(nick) {
-if (!isAdmin || !userSearchTarget) return;
+if (!userSearchTarget || !canModerateMatch(userSearchTarget.mid)) return;
 var mid = userSearchTarget.mid;
 var side = userSearchTarget.side;
 var index = userSearchTarget.index;
@@ -1755,7 +1798,7 @@ renderR32Grids();
 renderR64Grids(); renderR128Grids();
 };
 window.onStartClick = function() {
-if (!isAdmin) return;
+if (!canModerateMatch(currentMatchId)) return;
 if (!currentMatchId) return;
 var m = allMatches[currentMatchId] || {};
 var newStarted = !m.started;
@@ -1811,13 +1854,14 @@ function renderPrizeToggleBtn() {
 var container = document.getElementById('prizeToggleContainer');
 if (!container) return;
 var rk = roundKeyForMatch(currentMatchId);
-if (!isAdmin || (currentMatchId !== 'final' && !rk)) { container.innerHTML = ''; return; }
 if (rk) {
+if (!canToggleRoundPrize(rk)) { container.innerHTML = ''; return; }
 var rLabel = roundPrizes[rk] ? 'призы' + rk + ' ✓' : 'призы' + rk;
 var rCls = roundPrizes[rk] ? 'prize-toggle-btn active' : 'prize-toggle-btn';
 container.innerHTML = '<button class="' + rCls + '" onclick="event.stopPropagation();toggleRoundPrizes(\'' + rk + '\')">' + rLabel + '</button>';
 return;
 }
+if (!isAdmin || currentMatchId !== 'final') { container.innerHTML = ''; return; }
 var label = prizesEnabled ? 'Убрать призы' : 'Добавить призы';
 var cls = prizesEnabled ? 'prize-toggle-btn active' : 'prize-toggle-btn';
 var prizeLabel = finalPrizeEnabled ? 'prize ✓' : 'prize';
@@ -1837,9 +1881,10 @@ document.getElementById('rightParticipantList').innerHTML = buildParticipantList
 renderPrizeAssigned(currentMatchId);
 };
 window.toggleRoundPrizes = function(key) {
-if (!isAdmin || !currentTournamentId) return;
+if (!canToggleRoundPrize(key) || !currentTournamentId) return;
 roundPrizes[key] = !roundPrizes[key];
 db.ref(tPath('prizes' + key + 'Enabled')).set(roundPrizes[key]);
+renderPrizeToggleBtn();
 var m = allMatches[currentMatchId] || {};
 var left = m.left || [], right = m.right || [];
 document.getElementById('leftParticipantList').innerHTML = buildParticipantList(currentMatchId,'left',left);
@@ -1864,7 +1909,7 @@ if (m.right && m.right.indexOf(nick) !== -1) return true;
 return false;
 }
 function canChat() {
-if (isAdmin) return true;
+if (canModerateMatch(currentMatchId)) return true;
 if (!isLoggedIn()) return false;
 if (!currentMatchId) return false;
 return isUserInMatch(myNick, currentMatchId);
@@ -2099,15 +2144,16 @@ else if (mid==='sf_w'||mid==='sf_e') teams = sfTeamNames[mid]||{left:'?',right:'
 else if (mid==='final') teams = finalTeamNames;
 else teams = {left:'Команда 1',right:'Команда 2'};
 document.getElementById('teamModalMatchup').textContent = teams.left+' vs '+teams.right;
+var canModThisMatch = canModerateMatch(mid);
 var btnStart = document.getElementById('btnStart');
 var btnConnect = document.getElementById('btnConnect');
 if (btnStart) btnStart.classList.remove('visible','started');
 if (btnConnect) btnConnect.classList.remove('visible');
-if (btnStart && isAdmin) btnStart.classList.add('visible');
+if (btnStart && canModThisMatch) btnStart.classList.add('visible');
 var isPlayerInThisMatch = myNick && (left.indexOf(myNick) !== -1 || right.indexOf(myNick) !== -1);
 if (m.started) {
 if (btnStart) { btnStart.classList.add('started'); btnStart.textContent = 'Started'; }
-if (btnConnect && (isAdmin || isPlayerInThisMatch)) btnConnect.classList.add('visible');
+if (btnConnect && (canModThisMatch || isPlayerInThisMatch)) btnConnect.classList.add('visible');
 } else {
 if (btnStart) btnStart.textContent = 'Start';
 }
@@ -2123,13 +2169,13 @@ var ow = document.querySelector('.winner-logo-section'); if (ow) ow.remove();
 if (m.winner) {
 var wc = m.winner==='left'?lc:rc;
 var ws = document.createElement('div'); ws.className='winner-logo-section';
-if (isAdmin) ws.classList.add('admin-can-cancel');
-ws.innerHTML = '<img src="'+WIN_LOGO+'" alt="Победитель"'+(isAdmin?' onclick="cancelWinner(\''+mid+'\')"':'')+'>';
+if (canModThisMatch) ws.classList.add('admin-can-cancel');
+ws.innerHTML = '<img src="'+WIN_LOGO+'" alt="Победитель"'+(canModThisMatch?' onclick="cancelWinner(\''+mid+'\')"':'')+'>';
 wc.appendChild(ws);
 }
 renderPrizeToggleBtn();
 renderPrizeAssigned(mid);
-if (isAdmin) addAdminControls(mid, teams);
+if (canModThisMatch) addAdminControls(mid, teams);
 var bothFull = isTeamFull(left) && isTeamFull(right);
 var mapUrl = (bothFull && m.map) ? m.map.url : null;
 var mapName = (bothFull && m.map) ? m.map.name : null;
@@ -2150,8 +2196,9 @@ var m = allMatches[mid] || {};
 var isStarted = m.started === true;
 for (var i = 0; i < MAX_PLAYERS; i++) {
 var nick = arr[i]||null; var num = i+1;
+var canModSlot = canModerateMatch(mid);
 var isMe = myNick && nick && nick===myNick;
-var del = isAdmin && nick ? '<button class="participant-del" onclick="removeParticipant(\''+mid+'\',\''+side+'\','+i+')">&times;</button>' : '';
+var del = canModSlot && nick ? '<button class="participant-del" onclick="removeParticipant(\''+mid+'\',\''+side+'\','+i+')">&times;</button>' : '';
 var bg = side==='left'?'linear-gradient(135deg,#4a90d9,#6fb3ff)':'linear-gradient(135deg,#e07845,#ff8a65)';
 var av = nick ? escapeHtml(nick.charAt(0).toUpperCase()) : num;
 var mb = isMe ? '<span class="you-badge">ТЫ</span>' : '';
@@ -2173,7 +2220,7 @@ if (rkPrize && nick && roundPrizes[rkPrize]) prizeBtn += '<button class="prize-b
 }
 var clickableAttr = '';
 var clickableClass = '';
-if (isAdmin && !nick) {
+if (canModSlot && !nick) {
 clickableClass = ' admin-clickable';
 clickableAttr = ' onclick="event.stopPropagation(); openUserSearchPopup(\'' + mid + '\',\'' + side + '\',' + i + ')"';
 }
@@ -2198,6 +2245,7 @@ wr.innerHTML = '<button class="admin-winner-btn win-left" '+ld+' onclick="confir
 document.querySelector('.participants-grid').after(wr);
 }
 window.addPlayer = function(mid, side) {
+if (!canModerateMatch(mid)) return;
 var inp = document.getElementById('addInput_'+side+'_'+mid); var nick = inp.value.trim(); if (!nick) return;
 var arr = (allMatches[mid]||{})[side]||[]; if (arr.length >= MAX_PLAYERS) { alert('Команда заполнена!'); return; }
 arr.push(nick);
@@ -2209,6 +2257,7 @@ renderR64Grids(); renderR128Grids(); updateJoinSection();
 });
 };
 window.removeParticipant = function(mid, side, idx) {
+if (!canModerateMatch(mid)) return;
 var arr = (allMatches[mid]||{})[side]||[]; arr.splice(idx,1);
 db.ref(tPath('matches/'+mid+'/'+side)).set(arr).then(function() {
 allMatches[mid] = allMatches[mid]||{}; allMatches[mid][side] = arr;
@@ -2218,6 +2267,7 @@ renderR64Grids(); renderR128Grids(); updateJoinSection();
 });
 };
 window.confirmWinner = function(mid, side) {
+if (!canModerateMatch(mid)) return;
 var m = allMatches[mid]||{}; if (m.winner) { alert('Победитель уже выбран!'); return; }
 var winArr = m[side]||[];
 var updates = {};
@@ -2368,7 +2418,7 @@ renderR64Grids(); renderR128Grids(); updateJoinSection();
 });
 };
 window.cancelWinner = function(mid) {
-if (!isAdmin) return;
+if (!canModerateMatch(mid)) return;
 var m = allMatches[mid]||{}; if (!m.winner) return;
 if (!confirm('Отменить победителя этого матча? Игроки будут убраны из следующего раунда, а логи античета сбросятся.')) return;
 var updates = {};
@@ -2522,19 +2572,36 @@ var c = document.getElementById('commonChatMessages');
 if (!snap || !snap.exists()) { c.innerHTML = '<div style="font-size:12px;color:rgba(255,255,255,0.3);text-align:center;padding:16px;">Здесь пока тихо. Напишите что-нибудь!</div>'; return; }
 var data = snap.val();
 var keys = Object.keys(data).sort(function(a,b) { return (data[a].time||0) - (data[b].time||0); });
+var canModChat = canModerateMatch(currentMatchId);
 var html = '';
 keys.forEach(function(k) {
-var msg = data[k]; var cls='', colCls='', badge='';
-if (msg.isAdmin) { cls='team-admin'; colCls='admin'; badge='<span class="admin-badge">ADMIN</span>'; }
-else if (msg.side==='left') { cls='team-west'; colCls='west'; }
-else { cls='team-east'; colCls='east'; }
-var del = isAdmin ? '<button class="chat-msg-delete" data-k="'+escapeHtml(k)+'">&times;</button>' : '';
-html += '<div class="chat-msg '+cls+'">'+del+'<div class="chat-msg-author '+colCls+'">'+escapeHtml(msg.author)+badge+'</div><div class="chat-msg-text">'+escapeHtml(msg.text)+'</div><div class="chat-msg-time">'+formatTime(msg.time)+'</div></div>';
+var msg = data[k]; var cls='', colCls='', badge='', extraStyle='';
+if (msg.isAdmin) {
+cls='team-admin'; colCls='admin'; badge='<span class="admin-badge">ADMIN</span>';
+} else if (msg.roleLabel) {
+cls='team-admin'; colCls='admin';
+var rBg = msg.roleBg || '#8B0000';
+extraStyle = ' style="border-left: 3px solid ' + escapeHtml(rBg) + '; background: rgba(255,255,255,0.1);"';
+badge = '<span class="mod-role-badge" style="background:' + escapeHtml(rBg) + ';">' + escapeHtml(msg.roleLabel) + '</span>';
+} else if (msg.side==='left') {
+cls='team-west'; colCls='west';
+} else {
+cls='team-east'; colCls='east';
+}
+// Админ может удалять всё; модератор/комментатор в своём раунде может удалять всё, КРОМЕ сообщений админа
+var canDeleteThisMsg = isAdmin || (canModChat && !msg.isAdmin);
+var del = canDeleteThisMsg ? '<button class="chat-msg-delete" data-k="'+escapeHtml(k)+'">&times;</button>' : '';
+html += '<div class="chat-msg '+cls+'"'+extraStyle+'>'+del+'<div class="chat-msg-author '+colCls+'">'+escapeHtml(msg.author)+badge+'</div><div class="chat-msg-text">'+escapeHtml(msg.text)+'</div><div class="chat-msg-time">'+formatTime(msg.time)+'</div></div>';
 });
 c.innerHTML = html; c.scrollTop = c.scrollHeight;
-if (isAdmin) {
+if (isAdmin || canModChat) {
 c.querySelectorAll('.chat-msg-delete').forEach(function(b) {
-b.addEventListener('click', function(e) { e.stopPropagation(); db.ref(tPath('chats/'+currentMatchId+'/'+this.getAttribute('data-k'))).remove(); });
+b.addEventListener('click', function(e) {
+e.stopPropagation();
+var k = this.getAttribute('data-k');
+if (!isAdmin && data[k] && data[k].isAdmin) return;
+db.ref(tPath('chats/'+currentMatchId+'/'+k)).remove();
+});
 });
 }
 }
@@ -2543,7 +2610,16 @@ if (!canChat()) { alert('Писать в чате могут только уча
 var inp = document.getElementById('commonChatInput'); var text = inp.value.trim(); if (!text) return;
 var side = 'left'; var m = allMatches[currentMatchId]||{};
 if (myNick && m.right && m.right.indexOf(myNick)!==-1) side = 'right';
-db.ref(tPath('chats/'+currentMatchId)).push({ author: myNick||'Гость', text: text, time: Date.now(), isAdmin: isAdmin, side: side });
+var modCat = getModCategoryForMatch(currentMatchId);
+db.ref(tPath('chats/'+currentMatchId)).push({
+author: myNick||'Гость',
+text: text,
+time: Date.now(),
+isAdmin: isAdmin,
+roleLabel: (!isAdmin && modCat && myUserRole) ? myUserRole.label : '',
+roleBg: (!isAdmin && modCat && myUserRole) ? myUserRole.bg : '',
+side: side
+});
 inp.value = '';
 }
 function closeModal() {
