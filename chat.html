@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" href="favicon/favicon.ico" type="image/x-icon">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="favicon/favicon-16x16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="favicon/apple-touch-icon.png">
+<title>Чат - 4ak4ak</title>
+<link rel="stylesheet" href="style.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+body {
+  background-color: #05070f;
+  background-image: url('pngg/3kolo.png');
+  background-size: 100% auto;
+  background-position: top center;
+  background-repeat: no-repeat;
+  font-family: 'Inter', sans-serif;
+  margin: 0;
+  padding: 0;
+  color: #fff;
+  overflow-x: hidden;
+  min-height: 100vh;
+}
+.chat-page-container {
+  max-width: 860px;
+  margin: 105px auto 50px auto;
+  padding: 0 20px;
+}
+.chat-board {
+  background: #1a1a2e;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 14px;
+  padding: 26px 28px;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.72);
+}
+.chat-board-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 14px;
+  margin-bottom: 18px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+}
+.chat-board-title {
+  font-size: 18px;
+  font-weight: 800;
+  color: #fff;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.chat-board-title .material-symbols-outlined {
+  color: #ffd700;
+  font-size: 22px;
+}
+.chat-messages-box {
+  max-height: 540px;
+  min-height: 280px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 18px;
+  padding: 6px 6px 6px 2px;
+}
+.chat-messages-box::-webkit-scrollbar {
+  width: 6px;
+}
+.chat-messages-box::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.05);
+}
+.chat-messages-box::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.22);
+  border-radius: 3px;
+}
+.chat-empty-msg {
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.35);
+  text-align: center;
+  padding: 40px 10px;
+}
+.gchat-msg {
+  border-radius: 10px;
+  padding: 12px 15px;
+  font-size: 14px;
+  line-height: 1.45;
+  word-break: break-word;
+  position: relative;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+.gchat-msg-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 5px;
+  padding-right: 26px;
+}
+.gchat-author {
+  font-size: 12px;
+  font-weight: 800;
+  color: #ffffff;
+  text-decoration: none;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+}
+.gchat-author:hover {
+  text-decoration: underline;
+}
+.gchat-role-tag {
+  font-size: 10px;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.32);
+  color: #fff;
+  letter-spacing: 0.4px;
+}
+.gchat-text {
+  color: #ffffff;
+  font-weight: 400;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+.gchat-meta {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  margin-top: 6px;
+}
+.gchat-time {
+  font-size: 10px;
+  color: rgba(255, 255, 255, 0.65);
+}
+.gchat-delete {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  background: rgba(0, 0, 0, 0.35);
+  border: none;
+  color: #ff6b6b;
+  font-size: 15px;
+  cursor: pointer;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+.gchat-msg:hover .gchat-delete {
+  display: flex;
+}
+.gchat-delete:hover {
+  background: rgba(255, 80, 80, 0.55);
+  color: #fff;
+}
+.gchat-reactions-area {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(255, 255, 255, 0.16);
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.gchat-react-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  background: rgba(0, 0, 0, 0.32);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: 'Inter', sans-serif;
+  transition: transform 0.15s, background 0.2s;
+}
+.gchat-react-btn:hover {
+  background: rgba(0, 0, 0, 0.52);
+  transform: scale(1.05);
+}
+.gchat-react-btn img {
+  width: 18px;
+  height: 18px;
+  object-fit: contain;
+}
+.gchat-reaction-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 20px;
+  background: rgba(0, 0, 0, 0.34);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  font-size: 11px;
+  font-weight: 600;
+  color: #fff;
+}
+.gchat-reaction-chip img {
+  width: 18px;
+  height: 18px;
+  object-fit: contain;
+}
+.gchat-reaction-count {
+  font-size: 10px;
+  color: rgba(255, 255, 255, 0.65);
+  margin-left: auto;
+}
+.chat-input-row {
+  display: flex;
+  gap: 10px;
+}
+.chat-input {
+  flex: 1;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 8px;
+  padding: 12px 14px;
+  color: #fff;
+  font-size: 14px;
+  font-family: 'Inter', sans-serif;
+  outline: none;
+  transition: border-color 0.2s;
+}
+.chat-input:focus {
+  border-color: rgba(255, 215, 0, 0.5);
+}
+.chat-input::placeholder {
+  color: rgba(255, 255, 255, 0.35);
+}
+.chat-send {
+  background: rgba(255, 215, 0, 0.18);
+  border: 1px solid rgba(255, 215, 0, 0.4);
+  border-radius: 8px;
+  padding: 0 22px;
+  color: #ffd700;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: 'Inter', sans-serif;
+  transition: background 0.2s;
+  white-space: nowrap;
+}
+.chat-send:hover {
+  background: rgba(255, 215, 0, 0.3);
+}
+.chat-readonly-notice {
+  text-align: center;
+  color: rgba(255, 255, 255, 0.48);
+  font-size: 13px;
+  padding: 12px;
+  font-style: italic;
+  background: rgba(0, 0, 0, 0.22);
+  border-radius: 8px;
+}
+</style>
+</head>
+<body>
+
+<div id="header-placeholder" class="header-wrapper"></div>
+
+<div class="chat-page-container">
+  <div class="chat-board">
+    <div class="chat-board-header">
+      <div class="chat-board-title">
+        <span class="material-symbols-outlined">forum</span>
+        <span>Общий чат</span>
+      </div>
+    </div>
+
+    <div class="chat-messages-box" id="globalChatMessages">
+      <div class="chat-empty-msg">Загрузка сообщений...</div>
+    </div>
+
+    <div id="globalChatInputArea" style="display:none;">
+      <div class="chat-input-row">
+        <input type="text" class="chat-input" id="globalChatInput" placeholder="Напишите сообщение..." maxlength="300">
+        <button type="button" class="chat-send" id="globalChatSend">Отправить</button>
+      </div>
+    </div>
+    <div id="globalChatNotice" class="chat-readonly-notice">
+      Писать в этом чате могут только администратор, модераторы и комментаторы. Обычные пользователи могут отреагировать на сообщение (до 5 реакций).
+    </div>
+  </div>
+</div>
+  <script>
+fetch('header.html').then(r => r.text()).then(data => {
+  document.getElementById('header-placeholder').innerHTML = data;
+  const script = document.createElement('script');
+  script.type = 'module';
+  script.src = 'auth.js';
+  document.body.appendChild(script);
+});
+</script>
+
+<script type="module">
+import { auth, db } from "./firebase-config.js";
+import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+import { ref, get, onValue, push, set, remove, runTransaction } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+
+let currentUser = null;
+let myNick = null;
+let isAdmin = false;
+let myRole = null;
+let lastSnapshotData = null;
+
+function escapeHtml(t) {
+  if (!t) return '';
+  return String(t)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#039;");
+}
+
+function formatTime(ts) {
+  if (!ts) return '';
+  const d = new Date(ts);
+  const h = String(d.getHours()).padStart(2, '0');
+  const m = String(d.getMinutes()).padStart(2, '0');
+  return h + ':' + m;
+}
+
+function canWriteGlobalChat() {
+  return Boolean(currentUser && (isAdmin || (myRole && myRole.label)));
+}
+
+function isRegularUser() {
+  return Boolean(currentUser && !isAdmin && !(myRole && myRole.label));
+}
+
+function updateInputUI() {
+  const inputArea = document.getElementById('globalChatInputArea');
+  const notice = document.getElementById('globalChatNotice');
+  if (canWriteGlobalChat()) {
+    inputArea.style.display = 'block';
+    notice.style.display = 'none';
+  } else {
+    inputArea.style.display = 'none';
+    notice.style.display = 'block';
+  }
+}
+
+onAuthStateChanged(auth, async (user) => {
+  currentUser = user || null;
+  myNick = null;
+  isAdmin = false;
+  myRole = null;
+
+  if (user) {
+    const userSnap = await get(ref(db, 'users/' + user.uid));
+    if (userSnap.exists()) {
+      const ud = userSnap.val();
+      myNick = ud.nick || (ud.email ? ud.email.split('@')[0] : 'Игрок');
+    } else if (user.email) {
+      myNick = user.email.split('@')[0];
+    }
+
+    if (myNick) {
+      const adminSnap = await get(ref(db, 'playoff/adminNicks/' + myNick));
+      isAdmin = adminSnap.exists() && adminSnap.val() === true;
+    }
+
+    const roleSnap = await get(ref(db, 'playoff/userRoles/' + user.uid));
+    if (roleSnap.exists()) {
+      myRole = roleSnap.val();
+    }
+  }
+
+  updateInputUI();
+  renderMessages(lastSnapshotData);
+});
+
+const chatRef = ref(db, 'globalChat');
+
+onValue(chatRef, (snap) => {
+  lastSnapshotData = snap.exists() ? snap.val() : null;
+  renderMessages(lastSnapshotData);
+});
+
+function renderMessages(data) {
+  const box = document.getElementById('globalChatMessages');
+  if (!box) return;
+  if (!data) {
+    box.innerHTML = '<div class="chat-empty-msg">В чате пока нет сообщений.</div>';
+    return;
+  }
+
+  const keys = Object.keys(data).sort((a, b) => (data[a].time || 0) - (data[b].time || 0));
+  box.innerHTML = keys.map((key) => {
+    const msg = data[key];
+    const bgStyle = msg.isAdmin
+      ? 'background: linear-gradient(135deg, rgba(184, 134, 11, 0.55), rgba(218, 165, 32, 0.35)); border-color: rgba(255, 215, 0, 0.65);'
+      : ('background: ' + (msg.roleBg || '#1a3a8a') + ';');
+
+    const roleTag = msg.isAdmin
+      ? '<span class="gchat-role-tag">ADMIN</span>'
+      : (msg.roleLabel ? '<span class="gchat-role-tag">' + escapeHtml(msg.roleLabel) + '</span>' : '');
+
+    const delBtn = isAdmin
+      ? '<button type="button" class="gchat-delete" data-del-key="' + escapeHtml(key) + '" title="Удалить сообщение">&times;</button>'
+      : '';
+
+    const reactionsObj = msg.reactions || {};
+    const reactorUids = Object.keys(reactionsObj);
+    const count = reactorUids.length;
+    const alreadyReacted = currentUser && Boolean(reactionsObj[currentUser.uid]);
+    const canReact = isRegularUser() && count < 5 && !alreadyReacted;
+
+    const chipsHtml = reactorUids.map((rUid) => {
+      const rNick = reactionsObj[rUid] || 'Игрок';
+      return '<span class="gchat-reaction-chip"><img src="png/4ak4ak.png" alt="4ak4ak"><span>' + escapeHtml(rNick) + '</span></span>';
+    }).join('');
+
+    const reactBtnHtml = canReact
+      ? '<button type="button" class="gchat-react-btn" data-react-key="' + escapeHtml(key) + '" title="Отреагировать"><img src="png/4ak4ak.png" alt="4ak4ak"><span>+1</span></button>'
+      : '';
+
+    const hasReactionsBlock = count > 0 || canReact;
+    const reactionsSection = hasReactionsBlock
+      ? '<div class="gchat-reactions-area">' + reactBtnHtml + chipsHtml + '<span class="gchat-reaction-count">' + count + '/5</span></div>'
+      : '';
+
+    const profileHref = msg.uid
+      ? ('profile.html?uid=' + encodeURIComponent(msg.uid))
+      : ('profile.html?nick=' + encodeURIComponent(msg.author || ''));
+
+    return '<div class="gchat-msg" style="' + bgStyle + '">'
+      + delBtn
+      + '<div class="gchat-msg-header">'
+      +   '<a class="gchat-author" href="' + profileHref + '" target="_blank">' + escapeHtml(msg.author || 'Пользователь') + '</a>'
+      +   roleTag
+      + '</div>'
+      + '<div class="gchat-text">' + escapeHtml(msg.text || '') + '</div>'
+      + reactionsSection
+      + '<div class="gchat-meta"><span class="gchat-time">' + formatTime(msg.time) + '</span></div>'
+      + '</div>';
+  }).join('');
+
+  box.scrollTop = box.scrollHeight;
+
+  if (isAdmin) {
+    box.querySelectorAll('.gchat-delete').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const k = btn.getAttribute('data-del-key');
+        if (k) remove(ref(db, 'globalChat/' + k));
+      });
+    });
+  }
+
+  box.querySelectorAll('.gchat-react-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const k = btn.getAttribute('data-react-key');
+      if (!k || !currentUser || !isRegularUser()) return;
+      const msgReactionsRef = ref(db, 'globalChat/' + k + '/reactions');
+      runTransaction(msgReactionsRef, (currentReactions) => {
+        const map = currentReactions || {};
+        if (map[currentUser.uid]) return;
+        if (Object.keys(map).length >= 5) return;
+        map[currentUser.uid] = myNick || 'Игрок';
+        return map;
+      });
+    });
+  });
+}
+
+function sendGlobalMessage() {
+  if (!canWriteGlobalChat()) return;
+  const input = document.getElementById('globalChatInput');
+  const text = input.value.trim();
+  if (!text) return;
+
+  const newMsgRef = push(chatRef);
+  set(newMsgRef, {
+    uid: currentUser.uid,
+    author: myNick || 'Пользователь',
+    text: text,
+    time: Date.now(),
+    isAdmin: isAdmin,
+    roleLabel: (!isAdmin && myRole) ? myRole.label : '',
+    roleBg: (!isAdmin && myRole) ? myRole.bg : ''
+  });
+  input.value = '';
+}
+
+document.getElementById('globalChatSend').addEventListener('click', sendGlobalMessage);
+document.getElementById('globalChatInput').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') sendGlobalMessage();
+});
+</script>
+
+<script>
+(function() {
+  const img = new Image();
+  img.src = 'pngg/3kolo.png';
+  function syncBgHeight() {
+    if (!img.naturalWidth) return;
+    const fullHeight = (window.innerWidth / img.naturalWidth) * img.naturalHeight;
+    document.body.style.minHeight = Math.ceil(fullHeight) + 'px';
+  }
+  img.onload = syncBgHeight;
+  window.addEventListener('resize', syncBgHeight);
+})();
+</script>
+
+</body>
+</html>
+
