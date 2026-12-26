@@ -2078,44 +2078,208 @@ function chakChakWord(n) { var mod10 = n % 10; var mod100 = n % 100; if (mod100 
         console.error('Ошибка загрузки лиги:', e);
     }
 }
-async function loadPlayerRank(nick) {
-if (!nick) return;
-try {
-const tournamentsSnap = await get(ref(db, 'playoff/tournaments'));
-const tournaments = tournamentsSnap.val() || {};
-const stats = {};
-for (const tid in tournaments) { const t = tournaments[tid]; if (!t || !t.finalResult) continue; const fr = t.finalResult; const winners = fr.winners || []; const runnersUp = fr.runnersUp || []; winners.forEach(function(n) { if (!n) return; if (!stats[n]) stats[n] = { champ: 0, finalist: 0, points: 0 }; stats[n].champ++; stats[n].points += 2; }); runnersUp.forEach(function(n) { if (!n) return; if (!stats[n]) stats[n] = { champ: 0, finalist: 0, points: 0 }; stats[n].finalist++; stats[n].points += 1; }); }
-if (!stats[nick] || stats[nick].points === 0) return;
-const arr = Object.keys(stats).map(function(n) { return { nick: n, champ: stats[n].champ, finalist: stats[n].finalist, points: stats[n].points }; });
-arr.sort(function(a, b) { if (b.points !== a.points) return b.points - a.points; if (b.champ !== a.champ) return b.champ - a.champ; return b.finalist - a.finalist; });
-const pos = arr.findIndex(function(r) { return r.nick === nick; }) + 1;
-if (pos <= 0) return;
-const my = stats[nick];
-const rankEl = document.getElementById('profileRank');
-const textEl = document.getElementById('profileRankText');
-const pointsEl = document.getElementById('profileRankPoints');
-textEl.textContent = '#' + pos;
-pointsEl.textContent = my.points + ' ' + chakChakWord(my.points);
-rankEl.classList.remove('rank-1', 'rank-2', 'rank-3');
-if (pos === 1) rankEl.classList.add('rank-1'); else if (pos === 2) rankEl.classList.add('rank-2'); else if (pos === 3) rankEl.classList.add('rank-3');
-rankEl.style.display = 'flex'; rankEl.style.margin = '0 auto'; rankEl.style.width = 'fit-content';
-} catch (e) { console.error('Ошибка загрузки ранга:', e); }
+const LEAGUE_TOURNAMENT_NODES = [
+  { path: 'playoff/tournaments',  leagueName: 'League 1' },
+  { path: 'playoff/tournaments2', leagueName: 'League 2' },
+  { path: 'playoff/tournaments3', leagueName: 'League 3' },
+  { path: 'playoff/tournaments4', leagueName: 'League 4' },
+  { path: 'playoff/tournaments5', leagueName: 'League 5' }
+];
+
+async function fetchAllLeaguesTournaments() {
+  const snaps = await Promise.all(LEAGUE_TOURNAMENT_NODES.map(n => get(ref(db, n.path))));
+  return snaps.map((snap, idx) => ({
+    leagueName: LEAGUE_TOURNAMENT_NODES[idx].leagueName,
+    tournaments: snap.val() || {}
+  }));
 }
+
+async function loadPlayerRank(nick) {
+  if (!nick) return;
+  try {
+    const allLeagues = await fetchAllLeaguesTournaments();
+    const stats = {};
+    allLeagues.forEach(function(item) {
+      const tournaments = item.tournaments;
+      for (const tid in tournaments) {
+        const t = tournaments[tid];
+        if (!t || !t.finalResult) continue;
+        const fr = t.finalResult;
+        const winners = fr.winners || [];
+        const runnersUp = fr.runnersUp || [];
+        winners.forEach(function(n) {
+          if (!n) return;
+          if (!stats[n]) stats[n] = { champ: 0, finalist: 0, points: 0 };
+          stats[n].champ++;
+          stats[n].points += 2;
+        });
+        runnersUp.forEach(function(n) {
+          if (!n) return;
+          if (!stats[n]) stats[n] = { champ: 0, finalist: 0, points: 0 };
+          stats[n].finalist++;
+          stats[n].points += 1;
+        });
+      }
+    });
+    if (!stats[nick] || stats[nick].points === 0) return;
+    const arr = Object.keys(stats).map(function(n) {
+      return { nick: n, champ: stats[n].champ, finalist: stats[n].finalist, points: stats[n].points };
+    });
+    arr.sort(function(a, b) {
+      if (b.points !== a.points) return b.points - a.points;
+      if (b.champ !== a.champ) return b.champ - a.champ;
+      return b.finalist - a.finalist;
+    });
+    const pos = arr.findIndex(function(r) { return r.nick === nick; }) + 1;
+    if (pos <= 0) return;
+    const my = stats[nick];
+    const rankEl = document.getElementById('profileRank');
+    const textEl = document.getElementById('profileRankText');
+    const pointsEl = document.getElementById('profileRankPoints');
+    textEl.textContent = '#' + pos;
+    pointsEl.textContent = my.points + ' ' + chakChakWord(my.points);
+    rankEl.classList.remove('rank-1', 'rank-2', 'rank-3');
+    if (pos === 1) rankEl.classList.add('rank-1');
+    else if (pos === 2) rankEl.classList.add('rank-2');
+    else if (pos === 3) rankEl.classList.add('rank-3');
+    rankEl.style.display = 'flex';
+    rankEl.style.margin = '0 auto';
+    rankEl.style.width = 'fit-content';
+  } catch (e) {
+    console.error('Ошибка загрузки ранга:', e);
+  }
+}
+
 async function loadPlayerStats(nick) {
-const statsBlock = document.getElementById('profileStats');
-const statsList = document.getElementById('statsList');
-if (!statsBlock || !statsList || !nick) return;
-try {
-const tournamentsSnap = await get(ref(db, 'playoff/tournaments'));
-const tournaments = tournamentsSnap.val() || {};
-const stats = [];
-const stageOrder = { 'final': 4, 'sf': 3, 'qf': 2, 'ef': 1 };
-for (const tId in tournaments) { const t = tournaments[tId]; if (!t || !t.matches) continue; const matches = t.matches; let maxStage = null; let stageLabel = ''; let isWinner = false; let isFinalist = false; let prize = null; for (const mid in matches) { if (mid.indexOf('ef_') !== 0) continue; const m = matches[mid]; if ((m.left || []).indexOf(nick) !== -1 || (m.right || []).indexOf(nick) !== -1) { maxStage = 'ef'; stageLabel = '1/8 финала'; } } for (const mid in matches) { if (mid.indexOf('qf_') !== 0) continue; const m = matches[mid]; if ((m.left || []).indexOf(nick) !== -1 || (m.right || []).indexOf(nick) !== -1) { maxStage = 'qf'; stageLabel = 'Четвертьфинал'; } } for (const mid of ['sf_w', 'sf_e']) { const m = matches[mid]; if (!m) continue; if ((m.left || []).indexOf(nick) !== -1 || (m.right || []).indexOf(nick) !== -1) { maxStage = 'sf'; stageLabel = 'Полуфинал'; } } const finalM = matches['final']; if (finalM) { if ((finalM.left || []).indexOf(nick) !== -1 || (finalM.right || []).indexOf(nick) !== -1) { maxStage = 'final'; stageLabel = 'Финал'; if (finalM.winner) { const winSide = finalM.winner; const loseSide = winSide === 'left' ? 'right' : 'left'; const winners = finalM[winSide] || []; const finalists = finalM[loseSide] || []; if (winners.indexOf(nick) !== -1) { isWinner = true; stageLabel = 'Победитель'; } else if (finalists.indexOf(nick) !== -1) { isFinalist = true; stageLabel = 'Финалист'; } } } } if (finalM && finalM.prizes) { const p = finalM.prizes['win_' + nick] || finalM.prizes['fin_' + nick]; if (p && p.name) prize = p; } if (maxStage) { stats.push({ tournamentName: t.name || tId, stage: maxStage, stageLabel: stageLabel, isWinner: isWinner, isFinalist: isFinalist, prize: prize }); } }
-if (stats.length === 0) { statsBlock.style.display = 'none'; return; }
-stats.sort(function(a, b) { return stageOrder[b.stage] - stageOrder[a.stage]; });
-statsBlock.style.display = 'block';
-statsList.innerHTML = stats.map(function(s) { var stageCls = 'stat-stage'; var icon = 'flag'; if (s.isWinner) { stageCls += ' winner'; icon = 'emoji_events'; } else if (s.isFinalist) { stageCls += ' finalist'; icon = 'military_tech'; } else if (s.stage === 'final') { icon = 'emoji_events'; } else if (s.stage === 'sf') { icon = 'workspace_premium'; } var prizeHtml = ''; if (s.prize) { prizeHtml = '<div class="stat-prize"><img src="' + s.prize.url + '" alt="' + s.prize.name + '"><div><div class="stat-prize-label">Приз</div><div class="stat-prize-name">' + s.prize.name + '</div></div></div>'; } return '<div class="stat-card"><div class="stat-tournament">' + s.tournamentName + '</div><div class="' + stageCls + '"><span class="material-symbols-outlined">' + icon + '</span>' + s.stageLabel + '</div>' + prizeHtml + '</div>'; }).join('');
-} catch (e) { console.error('Ошибка загрузки статистики:', e); statsBlock.style.display = 'none'; }
+  const statsBlock = document.getElementById('profileStats');
+  const statsList = document.getElementById('statsList');
+  if (!statsBlock || !statsList || !nick) return;
+  try {
+    const allLeagues = await fetchAllLeaguesTournaments();
+    const stats = [];
+    const stageOrder = { 'final': 8, 'sf': 7, 'qf': 6, 'ef': 5, 'r16': 4, 'r32': 3, 'r64': 2, 'r128': 1 };
+
+    allLeagues.forEach(function(item) {
+      const tournaments = item.tournaments;
+      const leagueName = item.leagueName;
+      for (const tId in tournaments) {
+        const t = tournaments[tId];
+        if (!t || !t.matches) continue;
+        const matches = t.matches;
+        let maxStage = null;
+        let stageLabel = '';
+        let isWinner = false;
+        let isFinalist = false;
+        let prize = null;
+
+        const roundChecks = [
+          { prefix: 'r128_', key: 'r128', label: '1/128 финала' },
+          { prefix: 'r64_',  key: 'r64',  label: '1/64 финала' },
+          { prefix: 'r32_',  key: 'r32',  label: '1/32 финала' },
+          { prefix: 'r16_',  key: 'r16',  label: '1/16 финала' },
+          { prefix: 'ef_',   key: 'ef',   label: '1/8 финала' },
+          { prefix: 'qf_',   key: 'qf',   label: 'Четвертьфинал' }
+        ];
+
+        roundChecks.forEach(function(rc) {
+          for (const mid in matches) {
+            if (mid.indexOf(rc.prefix) !== 0) continue;
+            const m = matches[mid];
+            if ((m.left || []).indexOf(nick) !== -1 || (m.right || []).indexOf(nick) !== -1) {
+              maxStage = rc.key;
+              stageLabel = rc.label;
+            }
+            if (m.prizesLoser && m.prizesLoser['lose_' + nick] && m.prizesLoser['lose_' + nick].name) {
+              prize = m.prizesLoser['lose_' + nick];
+            }
+          }
+        });
+
+        for (const mid of ['sf_w', 'sf_e']) {
+          const m = matches[mid];
+          if (!m) continue;
+          if ((m.left || []).indexOf(nick) !== -1 || (m.right || []).indexOf(nick) !== -1) {
+            maxStage = 'sf';
+            stageLabel = 'Полуфинал';
+          }
+          if (m.prizesLoser && m.prizesLoser['lose_' + nick] && m.prizesLoser['lose_' + nick].name) {
+            prize = m.prizesLoser['lose_' + nick];
+          }
+        }
+
+        const finalM = matches['final'];
+        if (finalM) {
+          if ((finalM.left || []).indexOf(nick) !== -1 || (finalM.right || []).indexOf(nick) !== -1) {
+            maxStage = 'final';
+            stageLabel = 'Финал';
+            if (finalM.winner) {
+              const winSide = finalM.winner;
+              const loseSide = winSide === 'left' ? 'right' : 'left';
+              const winners = finalM[winSide] || [];
+              const finalists = finalM[loseSide] || [];
+              if (winners.indexOf(nick) !== -1) {
+                isWinner = true;
+                stageLabel = 'Победитель';
+              } else if (finalists.indexOf(nick) !== -1) {
+                isFinalist = true;
+                stageLabel = 'Финалист';
+              }
+            }
+          }
+          if (finalM.prizes) {
+            const p = finalM.prizes['win_' + nick] || finalM.prizes['fin_' + nick];
+            if (p && p.name) prize = p;
+          }
+          if (finalM.prizesAll && finalM.prizesAll['all_' + nick] && finalM.prizesAll['all_' + nick].name) {
+            prize = finalM.prizesAll['all_' + nick];
+          }
+        }
+
+        if (maxStage) {
+          stats.push({
+            tournamentName: (t.name || tId) + ' (' + leagueName + ')',
+            stage: maxStage,
+            stageLabel: stageLabel,
+            isWinner: isWinner,
+            isFinalist: isFinalist,
+            prize: prize
+          });
+        }
+      }
+    });
+
+    if (stats.length === 0) {
+      statsBlock.style.display = 'none';
+      return;
+    }
+    stats.sort(function(a, b) {
+      return stageOrder[b.stage] - stageOrder[a.stage];
+    });
+    statsBlock.style.display = 'block';
+    statsList.innerHTML = stats.map(function(s) {
+      var stageCls = 'stat-stage';
+      var icon = 'flag';
+      if (s.isWinner) {
+        stageCls += ' winner';
+        icon = 'emoji_events';
+      } else if (s.isFinalist) {
+        stageCls += ' finalist';
+        icon = 'military_tech';
+      } else if (s.stage === 'final') {
+        icon = 'emoji_events';
+      } else if (s.stage === 'sf') {
+        icon = 'workspace_premium';
+      }
+      var prizeHtml = '';
+      if (s.prize) {
+        prizeHtml = '<div class="stat-prize"><img src="' + s.prize.url + '" alt="' + s.prize.name + '"><div><div class="stat-prize-label">Приз</div><div class="stat-prize-name">' + s.prize.name + '</div></div></div>';
+      }
+      return '<div class="stat-card"><div class="stat-tournament">' + s.tournamentName + '</div><div class="' + stageCls + '"><span class="material-symbols-outlined">' + icon + '</span>' + s.stageLabel + '</div>' + prizeHtml + '</div>';
+    }).join('');
+  } catch (e) {
+    console.error('Ошибка загрузки статистики:', e);
+    statsBlock.style.display = 'none';
+  }
 }
 var achRef = null; var lastAchData = null; var targetAchievementsUid = null;
 function initAchievements(uid, admin) {
