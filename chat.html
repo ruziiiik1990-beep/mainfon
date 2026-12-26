@@ -464,17 +464,13 @@ function renderMessages(data) {
     btn.addEventListener('click', () => {
       const k = btn.getAttribute('data-react-key');
       if (!k || !currentUser || !isRegularUser()) return;
-      const msgReactionsRef = ref(db, 'globalChat/' + k + '/reactions');
-      runTransaction(msgReactionsRef, (currentReactions) => {
-        const map = currentReactions || {};
-        if (map[currentUser.uid]) return;
-        if (Object.keys(map).length >= 5) return;
-        map[currentUser.uid] = myNick || 'Игрок';
-        return map;
-      });
+      const msgObj = lastSnapshotData && lastSnapshotData[k];
+      const existing = (msgObj && msgObj.reactions) ? msgObj.reactions : {};
+      if (existing[currentUser.uid] || Object.keys(existing).length >= 5) return;
+      set(ref(db, 'globalChat/' + k + '/reactions/' + currentUser.uid), myNick || 'Игрок');
     });
   });
-}
+
 
 function sendGlobalMessage() {
   if (!canWriteGlobalChat()) return;
