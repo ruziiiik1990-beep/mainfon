@@ -515,9 +515,13 @@ function getModCategoryForMatch(mid) {
     if (mid && (mid.indexOf('r32_') === 0 || mid.indexOf('r64_') === 0)) {
       return 'Moderator';
     }
-  } else if (lbl === 'коментатор') {
+    } else if (lbl === 'коментатор') {
     if (mid && mid.indexOf('ef_') === 0) {
       return 'commentator';
+    }
+  } else if (lbl === 'коментаторМ') {
+    if (mid && (mid.indexOf('qf_') === 0 || mid === 'sf_w' || mid === 'sf_e' || mid === 'final')) {
+      return 'commentatorM';
     }
   }
   return null;
@@ -534,7 +538,12 @@ function canToggleRoundPrize(rk) {
   if (lbl === 'mainModerator') return rk === '16' || rk === '32';
   if (lbl === 'Moderator') return rk === '32';
   if (lbl === 'коментатор') return rk === '8';
+  if (lbl === 'коментаторМ') return rk === '4' || rk === '2';
   return false;
+}
+
+function canToggleFinalPrizes() {
+  return isAdmin || getModCategoryForMatch('final') === 'commentatorM';
 }
 var currentTournamentId = null;
 var currentMatchId = null;
@@ -1840,7 +1849,7 @@ db.ref(tPath('prizes' + k + 'Enabled')).once('value').then(function(snap) { roun
 });
 }
 window.togglePrizes = function() {
-if (!isAdmin || !currentTournamentId) return;
+if (!canToggleFinalPrizes() || !currentTournamentId) return;
 prizesEnabled = !prizesEnabled;
 db.ref(tPath('prizesEnabled')).set(prizesEnabled);
 renderPrizeToggleBtn();
@@ -1861,7 +1870,7 @@ var rCls = roundPrizes[rk] ? 'prize-toggle-btn active' : 'prize-toggle-btn';
 container.innerHTML = '<button class="' + rCls + '" onclick="event.stopPropagation();toggleRoundPrizes(\'' + rk + '\')">' + rLabel + '</button>';
 return;
 }
-if (!isAdmin || currentMatchId !== 'final') { container.innerHTML = ''; return; }
+if (!canToggleFinalPrizes() || currentMatchId !== 'final') { container.innerHTML = ''; return; }
 var label = prizesEnabled ? 'Убрать призы' : 'Добавить призы';
 var cls = prizesEnabled ? 'prize-toggle-btn active' : 'prize-toggle-btn';
 var prizeLabel = finalPrizeEnabled ? 'prize ✓' : 'prize';
@@ -1870,7 +1879,7 @@ container.innerHTML = '<button class="' + prizeCls + '" onclick="event.stopPropa
 + '<button class="' + cls + '" onclick="event.stopPropagation();togglePrizes()">' + label + '</button>';
 }
 window.toggleFinalPrize = function() {
-if (!isAdmin || !currentTournamentId) return;
+if (!canToggleFinalPrizes() || !currentTournamentId) return;
 finalPrizeEnabled = !finalPrizeEnabled;
 db.ref(tPath('finalPrizeEnabled')).set(finalPrizeEnabled);
 renderPrizeToggleBtn();
